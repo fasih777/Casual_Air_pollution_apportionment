@@ -1,75 +1,118 @@
-import requests
+"""OpenAQ v3 ingestion utilities.
+
+The public API requires an ``X-API-Key`` header. The key is read from the
+``OPENAQ_API_KEY`` environment variable or the project's untracked ``.env``
+file; it is never stored in application code.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Optional
+
 import pandas as pd
-from datetime import datetime
-from typing import List, Dict, Optional
+import requests
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _read_local_api_key() -> Optional[str]:
+    """Read the one credential needed by the local dashboard, if present."""
+    env_path = PROJECT_ROOT / ".env"
+    if not env_path.exists():
+        return None
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        key, separator, value = line.partition("=")
+        if separator and key.strip() == "OPENAQ_API_KEY":
+            return value.strip().strip('"').strip("'") or None
+    return None
+
 
 class OpenAQFetcher:
-    """Fetches air quality data from OpenAQ API."""
-    
-    BASE_URL = "https://api.openaq.org/v2/measurements"
+    """Fetch current PM2.5 observations from the OpenAQ v3 API."""
 
-    def __init__(self, api_key: Optional[str] = None):
-        self.api_key = api_key
-        self.headers = {"X-API-Key": self.api_key} if self.api_key else {}
+    BASE_URL = "https://api.openaq.org/v3"
+    PM25_PARAMETER_ID = 2
 
-    def fetch_data(self, 
-                   location_id: int, 
-                   date_from: str, 
-                   date_to: str, 
-                   parameters: List[str] = ["pm25", "pm10", "no2", "co", "so2"]) -> pd.DataFrame:
-        """
-        Fetch hourly records for specified pollutants.
-        
-        Args:
-            location_id: OpenAQ location ID.
-            date_from: Start date in ISO format (e.g., '2023-01-01T00:00:00Z').
-            date_to: End date in ISO format (e.g., '2023-01-02T00:00:00Z').
-            parameters: List of pollutants to fetch.
-        
-        Returns:
-            DataFrame containing the measurements.
-        """
-        all_results = []
-        
-        for param in parameters:
-            params = {
-                "location_id": location_id,
-                "parameter": param,
-                "date_from": date_from,
-                "date_to": date_to,
-                "limit": 10000,
-                "temporal": "hourly"
-            }
-            
-            response = requests.get(self.BASE_URL, headers=self.headers, params=params)
-            response.raise_for_status()
-            
-            data = response.json()
-            if "results" in data:
-                all_results.extend(data["results"])
-                
-        if not all_results:
-            return pd.DataFrame()
-            
-        df = pd.DataFrame(all_results)
-        
-        # Clean up dataframe
-        if not df.empty:
-            df['date_utc'] = pd.to_datetime(df['date'].apply(lambda x: x['utc']))
-            df['date_local'] = pd.to_datetime(df['date'].apply(lambda x: x['local']))
-            df = df[['locationId', 'location', 'parameter', 'value', 'unit', 'date_utc', 'date_local']]
-            
-            # Pivot to wide format (parameters as columns)
-            df = df.pivot_table(
-                index=['locationId', 'location', 'date_utc', 'date_local'],
-                columns='parameter',
-                values='value'
-            ).reset_index()
-            
-        return df
+    def __init__(self, api_key: Optional[str] = None, timeout: int = 20):
+        self.api_key = api_key or os.getenv("OPENAQ_API_KEY") or _read_local_api_key()
+        self.timeout = timeout
 
-if __name__ == "__main__":
-    # Example usage
-    fetcher = OpenAQFetcher()
-    # Using a dummy location_id for testing; replace with actual OpenAQ location ID
-    # print(fetcher.fetch_data(location_id=8118, date_from="2024-01-01", date_to="2024-01-02"))
+    @property
+    def is_configured(self) -> bool:
+        return bool(self.api_key)
+
+    def _headers(self) -> dict[str, str]:
+        if not self.api_key:
+            raise RuntimeError(
+                "OpenAQ is not configured. Add OPENAQ_API_KEY to the local .env file."
+            )
+        return {"X-API-Key": self.api_key}
+
+    def _get(self, path: str, params: Optional[dict] = None) -> dict:
+        response = requests.get(
+            f"{self.BASE_URL}{path}",
+            headers=self._headers(),
+            params=params,
+            timeout=self.timeout,
+        )
+        response.raise_for_status()
+        return response.json()
+
+    def fetch_latest_pm25(self, limit: int = 1_000) -> pd.DataFrame:
+        """Return recent global PM2.5 readings suitable for the live map."""
+        if not 1 <= limit <= 1_000:
+            raise ValueError("limit must be between 1 and 1000")
+
+        payload = self._get(
+            f"/parameters/{self.PM25_PARAMETER_ID}/latest", {"limit": limit}
+        )
+        records = []
+        for item in payload.get("results", []):
+            coords = item.get("coordinates") or {}
+            value = item.get("value")
+            latitude, longitude = coords.get("latitude"), coords.get("longitude")
+            if value is None or value < 0 or latitude is None or longitude is None:
+                continue
+            location_id = item.get("locationsId")
+            records.append(
+                {
+                    "lat": float(latitude),
+                    "lon": float(longitude),
+                    "station": f"OpenAQ location {location_id or 'unknown'}",
+                    "PM2.5": float(value),
+                    "observed_at": (item.get("datetime") or {}).get("utc"),
+                    "location_id": location_id,
+                    "sensor_id": item.get("sensorsId"),
+                }
+            )
+
+        return pd.DataFrame(
+            records,
+            columns=[
+                "lat", "lon", "station", "PM2.5", "observed_at", "location_id", "sensor_id"
+            ],
+        )
+
+    def fetch_location_latest_pm25(self, location_id: int) -> pd.DataFrame:
+        """Fetch the latest PM2.5 observation for one OpenAQ location."""
+        payload = self._get(f"/locations/{location_id}/latest")
+        rows = []
+        for item in payload.get("results", []):
+            coords = item.get("coordinates") or {}
+            value = item.get("value")
+            if value is None or value < 0:
+                continue
+            rows.append(
+                {
+                    "locationId": item.get("locationsId", location_id),
+                    "sensorId": item.get("sensorsId"),
+                    "PM2.5": float(value),
+                    "lat": coords.get("latitude"),
+                    "lon": coords.get("longitude"),
+                    "date_utc": (item.get("datetime") or {}).get("utc"),
+                }
+            )
+        return pd.DataFrame(rows)

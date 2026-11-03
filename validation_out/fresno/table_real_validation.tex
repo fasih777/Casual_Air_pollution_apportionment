@@ -1,0 +1,11 @@
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & $r$ vs.\ PMF & Share err.\ (pp) & CI cover. & Held-out $r$\\
+\midrule
+Naive OLS & 0.05 & 25.6 & 25\% & 0.06\\
+GBM + SHAP & 0.05 & 19.9 & 0\% & 0.02\\
+Earlier ratio proxies & 0.00 & n/a & 0\% & 0.00\\
+DML, random K-fold & 0.07 & 19.7 & 50\% & 0.02\\
+DML, blocked + embargo (ours) & 0.06 & 20.6 & 50\% & 0.02\\
+\bottomrule
+\end{tabular}

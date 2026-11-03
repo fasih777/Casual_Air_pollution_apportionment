@@ -1,0 +1,26 @@
+# Credentials and local configuration
+.env
+.streamlit/secrets.toml
+
+# IDE and Editor
+.vscode/
+.idea/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.venv/
+.cache/
+.pytest_cache/
+
+# LaTeX build files
+*.log
+*.aux
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Runtime model outputs
+data/processed/
+

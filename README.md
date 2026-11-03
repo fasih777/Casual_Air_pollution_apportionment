@@ -63,6 +63,37 @@ causal-air-apportionment/
 
 ## 🧠 Usage
 
+**Live API backend:**
+
+```bash
+uvicorn backend.api:app --reload
+```
+
+Then request current global air quality and source attribution:
+
+```text
+GET http://127.0.0.1:8000/api/v1/air-quality?latitude=28.6139&longitude=77.2090
+GET http://127.0.0.1:8000/api/v1/geocode?q=New%20Delhi
+```
+
+The backend uses Open-Meteo's free current Air Quality API and returns US AQI,
+PM/gas concentrations, deterministic source percentages summing to exactly
+100%, the dominant source, evidence, and a plain-language justification.
+NASA FIRMS is optional: set `NASA_FIRMS_MAP_KEY` in `.env` to add nearby active-
+fire evidence. If it is absent or unavailable, the API continues using the
+ground-level proxies without failing.
+
+**Run the two-container deployment:**
+
+```bash
+docker compose up --build
+```
+
+The API is available at `http://localhost:8000`, the dashboard at
+`http://localhost:8501`, and readiness is checked at `/ready`. Set
+`OBSERVATION_DB_PATH` to a mounted persistent path for production; the default
+SQLite file is suitable for a single-instance deployment only.
+
 **1. Generate Features:**
 ```python
 import pandas as pd

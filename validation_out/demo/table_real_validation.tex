@@ -1,0 +1,12 @@
+% *** DEMO / SIMULATED DATA -- DO NOT PASTE INTO THE PAPER ***
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & $r$ vs.\ PMF & Share err.\ (pp) & CI cover. & Held-out $r$\\
+\midrule
+Naive OLS & 0.68 & 4.7 & 25\% & 0.64\\
+GBM + SHAP & 0.68 & 12.0 & 0\% & 0.64\\
+Earlier ratio proxies & 0.38 & 16.2 & 0\% & 0.37\\
+DML, random K-fold & 0.81 & 5.3 & 50\% & 0.68\\
+DML, blocked + embargo (ours) & 0.81 & 6.0 & 50\% & 0.68\\
+\bottomrule
+\end{tabular}

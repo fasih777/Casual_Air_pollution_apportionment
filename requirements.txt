@@ -9,7 +9,14 @@ econml
 geopandas
 shapely
 requests
+openmeteo-requests
+requests-cache
+retry-requests
 streamlit
 plotly
 folium
 streamlit-folium
+fastapi
+uvicorn[standard]
+slowapi
+httpx2

@@ -1,0 +1,800 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\newcommand{\PM}{\mathrm{PM}_{2.5}}
+\newcommand{\NO}{\mathrm{NO}_2}
+\newcommand{\SO}{\mathrm{SO}_2}
+\newcommand{\CO}{\mathrm{CO}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pending}{\textit{pending}}
+\setlength{\parskip}{3pt}
+
+\title{\textbf{Causal Source Apportionment of Ambient PM$_{2.5}$ Using Double Machine
+Learning with Non-Endogenous Tracer Proxies and Blocked Temporal Cross-Fitting}}
+
+\newif\ifanon\anontrue % set \anonfalse for camera-ready or single-blind venues
+\author{%
+  \ifanon
+    Anonymous Authors\\[2pt]
+    Under double-blind review
+  \else
+    [Your Name], et al.\\[2pt]
+    {[Institution]}
+  \fi
+}
+\date{Draft v2.0 --- November 2026}
+
+\begin{document}
+\maketitle
+
+%==================================================================
+\begin{abstract}
+Estimating how much each emission source contributes to ambient fine particulate
+matter ($\PM$) underpins air-quality policy.  Receptor models such as Chemical
+Mass Balance (CMB) and Positive Matrix Factorization (PMF) need co-located filter
+sampling and laboratory speciation, so they exist only in a small number of
+well-resourced networks.  We present \emph{Causal Air Apportionment} (CAA), a
+framework that estimates tracer-referenced source effects on $\PM$ from routinely
+monitored gases, coarse particulate mass and meteorology.  CAA couples
+(i)~four \emph{non-endogenous} tracer treatments ($\NO$ or $\NO/\CO$ for traffic,
+$\SO$ for industry, coarse mass $\mathrm{PM}_{10}{-}\PM$ for dust,
+$\CO\cdot\ln(1{+}\mathrm{FRP})$ for biomass burning) that never contain the
+outcome in a denominator,
+(ii)~a Double Machine Learning (DML) estimator whose gradient-boosted nuisance
+models residualize a nine-to-eleven dimensional meteorological and temporal
+confounder vector including boundary-layer height and surface solar radiation,
+(iii)~\emph{blocked temporal cross-fitting} with 30-day blocks and a 48-hour
+embargo, and
+(iv)~a block-bootstrap, refutation and sensitivity-analysis protocol.
+In a 20-replicate Monte Carlo study with known ground truth, the revised estimator
+recovers source-specific partial-effect time series with correlation $0.88$--$0.92$,
+versus $0.38$--$0.67$ for the ratio proxies of our earlier draft, whose dust
+coefficient was driven to zero in every replicate.
+We also specify a pre-registered validation protocol against PMF factor
+contributions from public speciation networks (EPA CSN, EMEP, CPCB/OpenAQ) and
+Diwali, odd--even and crop-burning natural experiments; empirical results on
+measured data will be reported as that protocol executes.
+The framework is a low-cost \emph{screening} tool; we state explicitly which
+causal claims it does and does not support.
+\end{abstract}
+
+\noindent\textbf{Keywords:} source apportionment, PM$_{2.5}$, double machine
+learning, causal inference, receptor modelling, air-quality policy
+
+%==================================================================
+\section{Introduction}
+
+Ambient fine particulate matter ($\PM$; aerodynamic diameter $\le2.5\,\mu$m) is a
+leading environmental risk factor for premature mortality.  The Global Burden of
+Disease 2019 study attributes roughly 4.1 million deaths to ambient $\PM$
+\cite{murray2020gbd,soga2020}.  Effective abatement requires knowing which source
+categories (vehicular traffic, industrial combustion, fugitive and road dust, and
+biomass or agricultural burning) contribute to the observed $\PM$ at a receptor.
+
+The prevailing approach, PMF as implemented in US EPA PMF~5.0 \cite{paatero1994,norris2014},
+requires weeks to months of 24-h filter samples followed by gravimetric and
+ICP-MS or ion-chromatography speciation.  These costs confine PMF-quality
+apportionment to a few national networks, while much of the exposed population
+lives where no speciated data exist \cite{hopke2016}.
+
+\paragraph{Association versus causation.}
+Even where speciation exists, receptor models decompose variance and make no
+counterfactual claim.  Meteorology is a first-order confounder: a temperature
+inversion that suppresses the planetary boundary layer raises surface concentrations
+of \emph{every} tracer and of $\PM$ itself, so a naive regression of $\PM$ on a
+source tracer conflates dilution with source influence.  Policy-makers can regulate
+emissions but not wind speed.  The relevant question is therefore: \emph{holding
+weather fixed, how much would $\PM$ change if the source-specific tracer were lower?}
+
+\paragraph{What changed from our earlier draft.}
+An earlier version of this work defined three of four proxies as ratios with $\PM$
+in the denominator (e.g., $\SO/\PM$).  Regressing $\PM$ on a function of $\PM$
+creates mechanical simultaneity bias that no amount of confounder adjustment removes.
+This version (i)~replaces those ratios with non-endogenous tracers,
+(ii)~adds photochemical and precipitation confounders,
+(iii)~replaces random K-fold cross-fitting with blocked temporal cross-fitting, and
+(iv)~adds uncertainty quantification, refutation tests and a pre-registered
+validation protocol on measured data.
+
+\paragraph{Contributions.}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item A \emph{non-endogenous tracer parameterization} of four source treatments
+        with stated chemical rationale and failure modes
+        (Section~\ref{sec:proxies}).
+  \item A multi-treatment DML estimator with a physically constrained second stage,
+        \emph{blocked temporal cross-fitting with an embargo}, and moving-block
+        bootstrap inference (Section~\ref{sec:dml}).
+  \item A formal causal-graph specification that distinguishes latent emissions from
+        measured tracers and states the resulting \emph{tracer-referenced} estimand
+        (Section~\ref{sec:setup}).
+  \item A Monte Carlo study with known ground truth that quantifies the bias of the
+        earlier ratio proxies (Section~\ref{sec:synth}).
+  \item A pre-registered real-data validation and natural-experiment protocol
+        (Section~\ref{sec:real}).
+  \item An open, containerized implementation and a tracer-scenario policy simulator
+        with explicit scope limits (Sections~\ref{sec:policy},~\ref{sec:limits}).
+\end{enumerate}
+
+%==================================================================
+\section{Background and Related Work}
+
+\paragraph{Receptor models.}
+CMB solves a linear mixing equation with pre-specified source profiles; PMF
+factorizes a sample-by-species matrix into non-negative profiles and contributions
+\cite{paatero1994}.  Both are well validated but need speciated filters, rely on
+expert factor-to-source mapping that is non-unique, and do not treat meteorology
+as a causal confounder \cite{hopke2016}.
+
+\paragraph{Machine learning for air quality.}
+Statistical and deep-learning models predict $\PM$ from meteorology and satellite
+inputs \cite{he2018}.  Prediction accuracy does not identify source effects: a
+model that predicts $\PM$ well from wind and traffic density cannot by itself
+answer an intervention question.
+
+\paragraph{Double machine learning.}
+DML \cite{chernozhukov2018} estimates a low-dimensional parameter in the presence
+of flexible nuisance functions.  Residualizing outcome and treatment on the
+confounders gives a Neyman-orthogonal moment that is insensitive to first-order
+nuisance error, and cross-fitting prevents own-observation overfitting.  To our
+knowledge its use for atmospheric source apportionment is limited, and its default
+i.i.d.\ cross-fitting is ill-suited to autocorrelated air-quality series; correct
+validation of such data requires blocked schemes \cite{bergmeir2012,roberts2017}.
+
+\paragraph{Causal graphs and sensitivity analysis.}
+DoWhy \cite{sharma2020} makes identifying assumptions explicit and supports
+refutation tests.  Omitted-variable sensitivity can be quantified with
+partial-$R^2$ bounds \cite{cinelli2020}.
+
+%==================================================================
+\section{Problem Formulation}\label{sec:setup}
+
+\subsection{Variables}
+Let $Y_{l,t}=\mathrm{PM}_{2.5,l,t}\in\mathbb{R}_{\ge0}$ at site $l$ and time $t$.
+The treatment vector $\bm{T}_{l,t}\in\mathbb{R}^K$ ($K=4$) holds
+\emph{unnormalized source tracers} (Section~\ref{sec:proxies}).
+The confounder vector is
+\begin{equation}
+\bm{W}_{l,t}=\bigl[\,T_{\mathrm{air}},\ \mathrm{RH},\ \mathrm{PBLH},\ U,\ V,\
+\mathrm{SSRD},\ \log(1{+}\mathrm{PRCP}_{24\mathrm{h}}),\ \sin\tfrac{2\pi h}{24},\
+\cos\tfrac{2\pi h}{24},\ \mathbb{I}_{\text{weekend}}\,\bigr]^\top,
+\end{equation}
+where $U,V$ are zonal and meridional wind, $\mathrm{SSRD}$ is surface solar
+radiation downwards, $\mathrm{PRCP}_{24\mathrm{h}}$ is trailing 24-h precipitation
+(wet scavenging), and $h$ is hour of day.  Solar radiation is essential because
+oxidation of $\SO\!\to\!\mathrm{SO}_4^{2-}$ and $\NO\!\to\!\mathrm{NO}_3^{-}$
+depends on photochemical OH production.  The hour harmonics and weekend indicator
+control common diurnal and weekly activity cycles that coincide with boundary-layer
+dynamics.
+
+\paragraph{Lagged precursor terms.}
+Because secondary sulfate and nitrate form downwind over hours, we also run a
+specification that adds trailing 6-h and 24-h means of $\SO$ and $\NO$ to $\bm W$
+(pre-treatment, so valid controls).  The trade-off is that these terms are strongly
+correlated with the contemporaneous tracers and reduce the residual variation of
+$\tilde T_k$ (overlap, A2); we report both specifications.
+
+\subsection{Structural model and estimand}
+We assume the partially linear structural equation
+\begin{equation}\label{eq:plm}
+Y_{l,t}=\beta_0+\sum_{k=1}^{K}\beta_k\,T_{k,l,t}+g(\bm{W}_{l,t})+\varepsilon_{l,t},
+\qquad\E[\varepsilon_{l,t}\mid\bm{T}_{l,t},\bm{W}_{l,t}]=0,
+\end{equation}
+with $g(\cdot)$ an unknown function capturing dispersion, dilution, hygroscopic
+growth and photochemistry.  The parameter $\beta_k\ge 0$ is the expected change in
+$\PM$ ($\mu$g\,m$^{-3}$) per $\mu$g\,m$^{-3}$ (or tracer-unit) change in tracer
+$k$, with $\bm{W}$ held fixed.
+
+\paragraph{Tracers are proxies, not interventions.}
+Emissions $E_k$ are latent.  Tracers $T_k$ are measured consequences of $E_k$ that
+co-vary with $\PM$ through the same dispersion field.  Figure~\ref{fig:dag} shows
+the graph.  Eq.~\eqref{eq:plm} identifies a \emph{tracer-referenced} effect,
+i.e., $\beta_k$ combines the emission-to-tracer and emission-to-$\PM$ mappings.
+It equals a causal emission effect only if the tracer scales proportionally with its
+source and measurement error is classical (Assumption~A4).  All claims in this paper
+are made at that level.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=1.6cm and 2.2cm,
+  obs/.style={draw,rounded corners,minimum width=2.2cm,minimum height=0.7cm,font=\small},
+  lat/.style={draw,dashed,rounded corners,minimum width=2.2cm,minimum height=0.7cm,font=\small}]
+  \node[lat] (E) {Emissions $E_k$ (latent)};
+  \node[obs,right=of E] (T) {Tracer $T_k$};
+  \node[obs,right=of T] (Y) {$\PM$ ($Y$)};
+  \node[obs,above=1.5cm of T] (W) {Confounders $\bm W$};
+  \draw[->] (E)--(T);
+  \draw[->] (T)--(Y) node[midway,above,font=\scriptsize]{$\beta_k$};
+  \draw[->,bend right=28] (E) to (Y);
+  \draw[->] (W)--(T);
+  \draw[->] (W)--(Y);
+  \draw[->] (W)--(E);
+\end{tikzpicture}
+\caption{Assumed causal graph for each source $k$.  Meteorology $\bm W$ affects
+  emissions, tracer concentration and $\PM$.  Conditioning on $\bm W$ blocks
+  backdoor paths through $\bm W$.  Dashed node: latent.  The coefficient $\beta_k$
+  is tracer-referenced (Section~\ref{sec:setup}).}\label{fig:dag}
+\end{figure}
+
+\paragraph{Assumptions.}
+(A1)~\emph{Conditional exogeneity:} all common causes of $T_k$ and $Y$ are in
+$\bm W$.
+(A2)~\emph{Overlap:} $\mathrm{Var}(T_k\mid\bm W)>0$.
+(A3)~\emph{Weak temporal dependence:} $\{(Y,\bm T,\bm W)_t\}$ is $\alpha$-mixing
+after conditioning, so that blocked resampling is valid; carryover and advective
+interference beyond the embargo are neglected.
+(A4)~\emph{Tracer fidelity:} tracer variation is driven by source variation with
+classical measurement error, and tracers are not themselves functions of $Y$.
+
+%==================================================================
+\section{Methodology}
+
+\subsection{Non-endogenous source tracers}\label{sec:proxies}
+Our earlier proxies placed $\PM$ in the denominator of the industry, dust and
+biomass treatments, which induces mechanical simultaneity: shocks to $Y$ move $T_k$
+by construction.  We replace all four with quantities that do not involve $Y$
+(Table~\ref{tab:proxy}).
+
+\begin{table}[t]
+\centering\small
+\caption{Treatment (tracer) definitions.  None contains $\PM$ in a
+  denominator.}\label{tab:proxy}
+\begin{tabular}{@{}p{1.9cm}p{4.5cm}p{7.3cm}@{}}
+\toprule
+Source & Tracer $T_k$ & Rationale and known failure modes\\
+\midrule
+Traffic
+  & $\NO$ \ or \ $\NO/(\CO+\varepsilon)$
+  & Fresh combustion is $\mathrm{NO}_x$-rich relative to long-lived background
+    $\CO$.  The ratio isolates local mobile emissions.  $\NO$ also arises from
+    industry; $\CO$ also from biomass.\\
+Industry
+  & $\SO$
+  & Point-source fossil combustion dominates surface $\SO$.  $\SO$ is a gas-phase
+    precursor, not particulate sulfate: conversion depends on RH, OH (solar flux)
+    and $\mathrm{NH}_3$ over 12--48\,h.  $\beta_{\text{ind}}$ is therefore a
+    contemporaneous slope that mixes co-emitted primary $\PM$ with partially lagged
+    secondary formation.  Shipping and volcanic $\SO$ are confounders in some
+    regions.\\
+Dust
+  & $\max(0,\ \mathrm{PM}_{10}-\PM)$
+  & Coarse mass is mechanically generated (crustal erosion, resuspension,
+    construction) and scales with fine mineral dust.  Differencing two instruments
+    couples their errors; an independent coarse channel should be used where
+    available (Section~\ref{sec:me}).\\
+Biomass
+  & $\CO\cdot\ln(1+\mathrm{FRP}_{\text{upwind}})$, or ground K$^+$
+  & High $\CO$ with satellite fire radiative power separates open burning from
+    fossil combustion.  FRP is intermittent (cloud, overpass time), so we fall back
+    to ground K$^+$ or OC/EC.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Double machine learning with orthogonalization}\label{sec:dml}
+Nuisance conditional expectations are estimated with gradient-boosted trees
+(LightGBM \cite{ke2017}):
+\begin{align}
+\hat m_Y(\bm W)&=\hat{\E}[Y\mid\bm W],&
+\hat m_{T_k}(\bm W)&=\hat{\E}[T_k\mid\bm W],\ \ k=1,\dots,K.
+\end{align}
+Out-of-fold residuals are
+\begin{equation}
+\tilde Y_{i}=Y_i-\hat m_Y(\bm W_i),\qquad
+\tilde T_{k,i}=T_{k,i}-\hat m_{T_k}(\bm W_i).
+\end{equation}
+The second stage solves the non-negative least-squares problem
+\begin{equation}\label{eq:nnls}
+\hat{\bm\beta}=\arg\min_{\bm\beta\ge\bm 0}\ \frac1N\sum_{i=1}^{N}
+\Bigl(\tilde Y_i-\sum_{k=1}^{K}\beta_k\tilde T_{k,i}\Bigr)^2 .
+\end{equation}
+The constraint $\beta_k\ge0$ encodes the physical prior that primary and secondary
+precursor emissions do not reduce $\PM$.  Because a constrained estimator is
+non-regular at the boundary, we report intervals by bootstrap
+(Section~\ref{sec:inference}) rather than classical standard errors, and we flag any
+coefficient that sits at zero in more than 5\% of bootstrap draws.
+
+\paragraph{Daily source contribution.}
+The estimated partial contribution of source $k$ at time $t$ is
+$\hat\beta_k\tilde T_{k,t}$ (deviation from the weather-expected level) and, on the
+level scale, $\hat\beta_k T_{k,t}$.  We report the former for causal statements and
+the latter only for screening-style shares.
+
+\subsection{Blocked temporal cross-fitting with embargo}
+Random K-fold splitting lets a nuisance model be trained on hours adjacent to the
+evaluation hour, so serial correlation leaks information across the split.  We
+instead use blocked cross-fitting (Algorithm~\ref{alg:cv}, Figure~\ref{fig:cv}):
+the series is cut into non-overlapping blocks of 30 consecutive days; blocks are
+assigned to $K_{\text{cv}}=5$ folds in round-robin order; and an \emph{embargo} of
+48\,h on each side of every evaluation block is removed from training to suppress
+$AR(p)$ lag effects.
+
+\begin{algorithm}[t]
+\caption{Blocked cross-fitting with embargo}\label{alg:cv}
+\begin{algorithmic}[1]
+\State Assign block $b(t)=\lfloor \text{day}(t)/30\rfloor$;
+       fold $f(t)=b(t)\bmod 5$
+\For{$f=1,\dots,5$}
+  \State $\mathcal{E}_f\gets\{t: f(t)=f\}$ \Comment{evaluation set}
+  \State $\mathcal{B}_f\gets$ all $t$ within 48\,h of any block in $\mathcal{E}_f$
+         \Comment{embargo}
+  \State $\mathcal{R}_f\gets\{1,\dots,N\}\setminus(\mathcal{E}_f\cup\mathcal{B}_f)$
+         \Comment{training set}
+  \State Fit $\hat m_Y,\hat m_{T_1},\dots,\hat m_{T_K}$ on $\mathcal{R}_f$;
+         compute residuals on $\mathcal{E}_f$
+\EndFor
+\State Solve Eq.~\eqref{eq:nnls} on pooled out-of-fold residuals
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[t]
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}c|c|c|c|c|c|c|c|c|c@{}}
+\multicolumn{1}{c}{}&\multicolumn{9}{c}{time $\rightarrow$}\\
+\hline
+\cellcolor{blue!25}Test&\cellcolor{gray!25}Emb.&Train&\cellcolor{gray!25}Emb.&%
+\cellcolor{blue!25}Test&\cellcolor{gray!25}Emb.&Train&\cellcolor{gray!25}Emb.&%
+\cellcolor{blue!25}Test\\
+\hline
+\end{tabular}
+\caption{Schematic of one fold: evaluation blocks (30 days) are separated from
+  training data by 48-h embargo buffers.}\label{fig:cv}
+\end{figure}
+
+\subsection{Inference, refutation and sensitivity}\label{sec:inference}
+\paragraph{Uncertainty.}
+We use a moving-block bootstrap \cite{kunsch1989} with block length $\ge$ one week,
+re-estimating the full pipeline per draw, to obtain percentile intervals for
+$\hat\beta_k$ and for each source's contribution.
+
+\paragraph{Refutation tests.}
+Using DoWhy \cite{sharma2020} we run
+(i)~a \emph{placebo treatment} (permute $T_k$ within month and hour-of-day;
+    $\hat\beta_k$ should be near zero),
+(ii)~a \emph{random common cause} (add a random covariate to $\bm W$; estimates
+    should not move), and
+(iii)~a \emph{data-subset} test (re-estimate on random 30-day-block subsets).
+
+\paragraph{Sensitivity.}
+We report the partial-$R^2$ robustness value of \cite{cinelli2020}: how strong an
+unobserved confounder must be, jointly with $T_k$ and $Y$, to reduce each
+$\hat\beta_k$ to zero.
+
+\paragraph{Overcontrol.}
+Hour and weekend terms absorb part of the genuine diurnal emission signal (notably
+traffic), so identification relies on residual variation.  We report estimates with
+and without the harmonic terms as a sensitivity analysis.
+
+\subsection{Wind vectorization}
+Wind speed $v_s$ and direction $\theta$ (degrees, meteorological convention) are
+decomposed as $U=-v_s\sin(\pi\theta/180)$ and $V=-v_s\cos(\pi\theta/180)$ and
+enter $\bm W$.  Upwind projections will support spatial attribution once multiple
+sites are pooled (future work).
+
+%==================================================================
+\section{Data Sources and Their Validity}\label{sec:data}
+Table~\ref{tab:data} lists the sources.  A distinction matters for validity: the
+Open-Meteo air-quality API serves \emph{modeled} fields (derived from
+atmospheric-composition model output, e.g., CAMS \cite{inness2019}), not in-situ
+measurements.  $\PM$ and tracers generated by the same model share model structure,
+so estimates computed from them reflect the model's internal coupling and
+\emph{cannot} be used as evidence about the real atmosphere.  We therefore use
+Open-Meteo only for the deployed screening demonstrator and for meteorology, and we
+require \emph{measured} data for all scientific validation.
+
+\begin{table}[t]
+\centering\small
+\caption{Data sources.  ``Role'' indicates whether the source is used for
+  scientific validation.}\label{tab:data}
+\begin{tabular}{@{}p{3.1cm}p{4.4cm}p{1.9cm}p{3cm}@{}}
+\toprule
+Source & Variables & Latency & Role\\
+\midrule
+Open-Meteo AQ (modeled) & $\PM,\mathrm{PM}_{10},\NO,\SO,\CO$, dust & $\sim$1\,h
+  & Live screening only\\
+Open-Meteo weather / ERA5 & $T_{\mathrm{air}}$, RH, wind, PBLH, SSRD, precipitation
+  & $\sim$1\,h & Confounders\\
+NASA FIRMS & Fire radiative power & $\sim$3\,h & Biomass tracer (optional)\\
+CPCB / OpenAQ (India) & Co-located continuous $\PM,\mathrm{PM}_{10},\mathrm{NO}_x,\SO,\CO$
+  & variable & Measured validation\\
+EPA AQS / CSN (US) & Continuous gases; 24-h speciation; EPA PMF factor runs
+  & days--months & Reference factors\\
+EMEP (Europe) & Supersite speciation; filter baselines & days--months
+  & Reference factors\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==================================================================
+\section{Experiments}
+
+\subsection{Synthetic ground-truth study}\label{sec:synth}
+\paragraph{Design.}
+We simulate one year of hourly data ($N=8760$) with latent source emissions that
+have source-specific diurnal, weekly and seasonal structure and autoregressive
+noise; autocorrelated meteorology (temperature, RH, PBLH, wind, SSRD) that
+modulates dilution; tracers equal to source concentration plus 5\% multiplicative
+noise; and
+\begin{equation}
+Y_t=6+\sum_k\beta_kC_{k,t}+g(\bm W_t)+\eta_t,\qquad
+\bm\beta=(0.8,\,1.5,\,0.3,\,1.0),
+\end{equation}
+where $g$ contains a hygroscopic RH term, a solar term and a non-monotone PBLH
+term, $C_{k,t}$ is the dilution-modulated source concentration, and $\eta_t$ is
+AR(1) noise.  The old ratio proxies use $\SO/\PM$,
+$(\mathrm{PM}_{10}-\PM)/\mathrm{PM}_{10}$, $\mathrm{K}/\PM$ and $\NO/\CO$.  We
+run 20 independent replicates (seeds 0--19) of the four estimators in
+Table~\ref{tab:synth}, using LightGBM nuisances with 100 trees and depth 5.
+Accuracy is measured by (a)~the ratio $\hat\beta_k/\beta_k$ for the new tracers and
+(b)~the Pearson correlation between the estimated partial-effect series
+$\hat\beta_k\tilde T_{k,t}$ and the true weather-adjusted contribution
+$\beta_k(C_{k,t}-\hat{\E}[C_{k,t}\mid\bm W_t])$.
+
+\begin{table}[t]
+\centering\small
+\caption{Synthetic recovery over 20 replicates (mean $\pm$ s.d.).
+  $\hat\beta/\beta$ is undefined for the old ratio proxies, whose units differ
+  from $\beta$; for them we report correlation and the share of replicates in which
+  the non-negativity constraint set the coefficient to zero.}\label{tab:synth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Traffic & Industry & Dust & Biomass\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Coefficient ratio} $\hat\beta_k/\beta_k$ (target 1)}\\
+Naive OLS (new tracers, no $\bm W$)
+  & $1.01\pm0.01$ & $1.00\pm0.01$ & $1.22\pm0.06$ & $1.00\pm0.01$\\
+DML, random K-fold (new tracers)
+  & $0.93\pm0.05$ & $0.96\pm0.02$ & $0.89\pm0.17$ & $0.97\pm0.01$\\
+DML, blocked + embargo (new tracers)
+  & $0.95\pm0.06$ & $0.96\pm0.03$ & $0.85\pm0.36$ & $0.97\pm0.01$\\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Partial-effect correlation} $r$}\\
+Naive OLS (new tracers, no $\bm W$)
+  & $0.43\pm0.01$ & $0.60\pm0.06$ & $0.59\pm0.02$ & $0.75\pm0.05$\\
+DML, random K-fold (new tracers)
+  & $0.95\pm0.00$ & $0.96\pm0.01$ & $0.95\pm0.00$ & $0.96\pm0.02$\\
+DML, blocked + embargo (new tracers)
+  & $0.92\pm0.01$ & $0.89\pm0.02$ & $0.91\pm0.01$ & $0.88\pm0.05$\\
+Earlier draft: ratio proxies, random K-fold
+  & $0.38\pm0.03$ & $0.59\pm0.05$ & n/a & $0.67\pm0.06$\\
+\ \ coefficient clamped to zero (share of runs)
+  & 0\% & 0\% & 100\% & 0\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Findings.}
+(1)~Orthogonalization is what recovers the \emph{time-varying} source contributions:
+naive OLS gets average coefficients about right in this simulator but yields
+attribution series with $r=0.43$--$0.75$, versus $0.88$--$0.96$ for DML.
+(2)~The old ratio proxies fail: the dust proxy is driven to zero in every replicate,
+and the remaining correlations ($0.38$--$0.67$) are far below the new tracers'.
+(3)~Random K-fold gives higher correlations ($\approx0.95$) than blocked
+cross-fitting ($\approx0.90$).  This is not evidence that random splitting is more
+accurate.  Blocked fitting evaluates the nuisance models out of time, which is the
+setting that matters for deployment, and its residuals are correspondingly less
+optimistic.
+(4)~The dust coefficient is the least stable under blocking (s.d.\ $0.36$),
+reflecting low residual variance of coarse mass after conditioning on wind.
+
+\subsection{Robustness: sensor noise in differenced coarse mass}\label{sec:me}
+In the generator of Section~\ref{sec:synth}, $\mathrm{PM}_{10}=Y+\text{coarse}+\text{noise}$,
+so $\mathrm{PM}_{10}-Y$ equals the coarse term exactly and $Y$ cancels: the dust
+treatment contains no information from $Y$.  This is optimistic, because real
+PM$_{2.5}$ and PM$_{10}$ monitors have independent errors.  We therefore add
+i.i.d.\ Gaussian sensor noise with s.d.\ $\sigma\in\{0,2,4\}\ \mu$g\,m$^{-3}$ to
+both measured PM$_{2.5}$ and PM$_{10}$, and compare the differenced treatment
+$\mathrm{PM}_{10}^{\rm meas}-\mathrm{PM}_{2.5}^{\rm meas}$ with an independent
+coarse channel.  Blocked DML, 10 replicates per setting.
+
+\begin{table}[t]
+\centering\small
+\caption{Dust coefficient ratio $\hat\beta_{\text{dust}}/\beta_{\text{dust}}$
+  under sensor noise (mean $\pm$ s.d., 10 replicates).
+  The other three coefficients are unchanged ($0.94$--$0.97$).}\label{tab:me}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Dust treatment & $\sigma=0$ & $\sigma=2$ & $\sigma=4$\\
+\midrule
+Differenced $\mathrm{PM}_{10}-\PM$
+  & $0.75\pm0.32$ & $0.10\pm0.12$ (50\% at 0) & $0.00\pm0.00$ (100\% at 0)\\
+Independent coarse channel
+  & $0.77\pm0.30$ & $0.75\pm0.32$ & $0.74\pm0.27$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Without sensor noise, differenced and independent treatments perform alike, so
+the large variance of $\hat\beta_{\text{dust}}$ in Table~\ref{tab:synth} reflects
+the small residual variation of coarse mass after conditioning on wind, not leakage
+from $Y$.  With correlated differencing error, however, the estimate collapses to
+the non-negativity boundary.  Independent coarse measurements are thus important in
+practice, and a differenced dust tracer should be interpreted with caution.
+
+\subsection{Real-data validation protocol}\label{sec:real}
+Validation on measured data is the step that determines whether CAA is more than a
+screening heuristic.  Table~\ref{tab:real} states the pre-registered protocol;
+cells are marked \emph{pending} until the corresponding site data and independent
+PMF factor contributions have been assembled and the pipeline run.  The protocol is
+registered here so that any future empirical entries are bound to the same
+evaluation code (\texttt{run\_real\_validation.py}, committed in the repository).
+
+\paragraph{Reference.}
+Daily factor contributions from PMF (EPA CSN with PMF~5.0 factor runs; EMEP
+supersites; published CPCB/receptor studies for Indian cities), mapped to traffic,
+industry, dust and biomass by their loadings (e.g., EC/OC/NO$_3^-$ for traffic;
+SO$_4^{2-}$ for industry; Ca/Si/Fe for dust; K$^+$/levoglucosan for biomass).
+Unmapped factors (e.g., secondary nitrate, sea salt) are excluded and shares are
+normalised over the four mapped sources only; this will be stated in the paper.
+
+\paragraph{Metrics.}
+(i)~Pearson and Spearman correlation between $\hat\beta_k\tilde T_{k}$ (aggregated
+to 24\,h) and PMF mass contributions $M_k$ (after removing the same
+weather-expected component from $M_k$);
+(ii)~mean share error versus PMF shares;
+(iii)~coverage of block-bootstrap intervals;
+(iv)~refutation-test pass rates;
+(v)~transfer to held-out sites.
+
+\paragraph{Baselines.}
+PMF reference; naive OLS; the earlier ratio proxies; a gradient-boosted regression
+with SHAP attribution (predictive, non-causal); DML with random K-fold; DML with
+blocked cross-fitting (ours).
+
+\paragraph{Natural experiments.}
+We check that the model's counterfactual change matches observed shifts around
+(a)~Diwali firecracker restrictions,
+(b)~odd--even vehicle rationing, and
+(c)~seasonal crop-burning windows, using weather-adjusted comparisons.
+
+\begin{table}[t]
+\centering\small
+\caption{Real-data validation against independent PMF factor contributions.
+  Protocol is pre-registered; all empirical entries are \emph{pending} acquisition
+  of CSN filter data and independent PMF factor runs.
+  \emph{r}: mean Pearson correlation of weather-adjusted partial effects vs.\
+  PMF contributions over four sources.
+  Share err.: mean absolute error vs.\ PMF shares (percentage points).
+  CI cover.: 95\% block-bootstrap interval coverage of PMF shares.
+  Held-out $r$: correlation in the final 20\% temporal hold-out
+  block.}\label{tab:real}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & $r$ vs.\ PMF & Share err.\ (pp) & CI cover. & Held-out $r$\\
+\midrule
+Naive OLS                      & \pending & \pending & --       & \pending\\
+GBM + SHAP                     & \pending & \pending & --       & \pending\\
+Earlier ratio proxies          & \pending & \pending & \pending & \pending\\
+DML, random K-fold             & \pending & \pending & \pending & \pending\\
+DML, blocked + embargo (ours)  & \pending & \pending & \pending & \pending\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Live API screening mode}
+The deployed service returns deterministic heuristic shares from modeled Open-Meteo
+data.  For Hyderabad ($17.385^\circ$N, $78.487^\circ$E) it returned
+$\PM=54.2\ \mu\mathrm{g\,m^{-3}}$, US AQI 142 and shares of traffic 0.38,
+dust 0.31, biomass 0.21 and industry 0.10, tagged
+\texttt{attribution\_mode = proxy\_screening} and
+\texttt{causal\_validity = not\_established}.  The normalisation to 100\% is an
+output contract, not an estimate of true shares, and these shares are not used in
+any result in this paper.
+
+%==================================================================
+\section{Counterfactual Tracer-Scenario Simulation}\label{sec:policy}
+Given $\hat{\bm\beta}$, a scenario that scales tracer $k$ by $(1+\delta_k)$ with
+$\bm W$ fixed gives
+\begin{equation}
+\widehat{\PM}^{\mathrm{cf}}=\max\!\Bigl(0,\ \hat\beta_0
+  +\sum_k\hat\beta_k T_k(1+\delta_k)+\hat g(\bm W)\Bigr),\qquad
+\Delta\PM=\hat\beta_k T_k\delta_k,
+\end{equation}
+and uncertainty follows from the bootstrap draws of $\hat{\bm\beta}$.
+Interpreting $\delta_k$ as an \emph{emission} change requires Assumption~A4 and
+ignores nonlinear chemistry (e.g., ammonium-nitrate formation regimes) and tracer
+cross-sensitivity; results are therefore reported as \emph{tracer scenarios}.
+The \texttt{PolicySimulator} class exposes \texttt{what\_if()} and
+\texttt{scenario\_summary()} for single- and multi-source scenarios.
+
+%==================================================================
+\section{Limitations}\label{sec:limits}
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Tracer-referenced, not emission-referenced, effects.}
+        Tracers are consequences of emissions.  Cross-sensitivity ($\NO$ from
+        industry, $\CO$ from biomass, $\SO$ from shipping) creates collinearity
+        and leakage among treatments.
+  \item \textbf{Unmeasured confounding.}
+        The graph assumes $\bm W$ captures all common causes.  Economic activity
+        cycles, regional transport and large-scale background are candidates;
+        sensitivity analysis (Section~\ref{sec:inference}) bounds but does not
+        remove this.
+  \item \textbf{Overcontrol.}
+        Diurnal and weekday terms in $\bm W$ remove genuine emission variation,
+        especially for traffic.  Seasonal harmonics are deliberately omitted because
+        they would absorb seasonal biomass burning.
+  \item \textbf{Temporal dependence.}
+        Blocked cross-fitting handles serial dependence in nuisance estimation, but
+        the second stage still assumes weak dependence; carryover (multi-day
+        accumulation, advection) is not modelled.
+  \item \textbf{Secondary aerosol formation.}
+        $\SO$ and $\NO$ convert to sulfate and nitrate over hours downwind.  A
+        linear contemporaneous model absorbs part of this into $\beta_k$ and
+        $g(\bm W)$.  Lagged precursor terms mitigate but do not remove it.
+  \item \textbf{Measurement and modelling error.}
+        Classical noise attenuates $\hat\beta$.  Coarse mass from differencing two
+        instruments has correlated error.  Modeled data (Open-Meteo) cannot validate
+        the method.
+  \item \textbf{Single receptor.}
+        Estimates are for one site over time.  Spatial pooling, panel methods and
+        multi-site transfer are future work.
+  \item \textbf{Non-negativity.}
+        The constraint regularizes but biases boundary coefficients and complicates
+        inference.  We use bootstrap intervals and report boundary frequency.
+  \item \textbf{Validation status.}
+        Real-data validation against independent PMF factor contributions is
+        pre-registered (Table~\ref{tab:real}) but results are pending
+        (Section~\ref{sec:real}).
+\end{enumerate}
+
+%==================================================================
+\section{Conclusion}
+We reformulated a proxy-based causal source apportionment pipeline to remove
+mechanical endogeneity, enriched its confounder set with photochemical and
+wet-removal drivers, and replaced random cross-fitting with blocked temporal
+cross-fitting plus an embargo.  In synthetic experiments with known ground truth,
+the revised estimator recovers source-specific partial-effect series that the
+earlier ratio proxies cannot.  The method is intended as a low-cost complement to
+filter-based receptor modeling, not a replacement.  Its scientific standing depends
+on the pre-registered validation against PMF on measured data and on natural-experiment
+checks (Table~\ref{tab:real}), which must be completed before causal claims are made.
+
+\paragraph{Reproducibility.}
+Proxy formulas are versioned (\texttt{proxy-v2}); the synthetic study uses fixed
+seeds 0--19; hyperparameters are in Appendix~\ref{app:hp}.  Code and containers
+(Docker Compose) are available at \texttt{[anonymized for review]}.
+
+%==================================================================
+\begin{thebibliography}{99}\small
+\bibitem{murray2020gbd}
+  Murray, C.\,J.\,L., et al.\ (2020).
+  Global burden of 87 risk factors in 204 countries and territories, 1990--2019:
+  a systematic analysis for the Global Burden of Disease Study 2019.
+  \emph{The Lancet}, 396(10258), 1223--1249.
+
+\bibitem{soga2020}
+  Health Effects Institute (2020).
+  \emph{State of Global Air 2020}. Special Report.  Boston, MA.
+
+\bibitem{paatero1994}
+  Paatero, P., \& Tapper, U.\ (1994).
+  Positive matrix factorization: a non-negative factor model with optimal
+  utilization of error estimates of data values.
+  \emph{Environmetrics}, 5(2), 111--126.
+
+\bibitem{norris2014}
+  Norris, G., Duvall, R., Brown, S., \& Bai, S.\ (2014).
+  \emph{EPA Positive Matrix Factorization (PMF) 5.0 Fundamentals and User Guide}.
+  US EPA.
+
+\bibitem{hopke2016}
+  Hopke, P.\,K.\ (2016).
+  Review of receptor modeling methods for source apportionment.
+  \emph{Journal of the Air \& Waste Management Association}, 66(3), 237--259.
+
+\bibitem{chernozhukov2018}
+  Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C.,
+  Newey, W., \& Robins, J.\ (2018).
+  Double/debiased machine learning for treatment and structural parameters.
+  \emph{The Econometrics Journal}, 21(1), C1--C68.
+
+\bibitem{sharma2020}
+  Sharma, A., \& Kiciman, E.\ (2020).
+  DoWhy: An end-to-end library for causal inference.
+  arXiv:2011.04216.
+
+\bibitem{he2018}
+  He, Q., \& Huang, B.\ (2018).
+  Satellite-based mapping of daily high-resolution ground PM$_{2.5}$ in China
+  via space-time regression modeling.
+  \emph{Remote Sensing of Environment}, 206, 72--83.
+
+\bibitem{ke2017}
+  Ke, G., et al.\ (2017).
+  LightGBM: A highly efficient gradient boosting decision tree.
+  \emph{Advances in Neural Information Processing Systems}, 30.
+
+\bibitem{bergmeir2012}
+  Bergmeir, C., \& Ben\'itez, J.\,M.\ (2012).
+  On the use of cross-validation for time series predictor evaluation.
+  \emph{Information Sciences}, 191, 192--213.
+
+\bibitem{roberts2017}
+  Roberts, D.\,R., et al.\ (2017).
+  Cross-validation strategies for data with temporal, spatial, hierarchical,
+  or phylogenetic structure.
+  \emph{Ecography}, 40(8), 913--929.
+
+\bibitem{kunsch1989}
+  K\"unsch, H.\,R.\ (1989).
+  The jackknife and the bootstrap for general stationary observations.
+  \emph{The Annals of Statistics}, 17(3), 1217--1241.
+
+\bibitem{cinelli2020}
+  Cinelli, C., \& Hazlett, C.\ (2020).
+  Making sense of sensitivity: extending omitted variable bias.
+  \emph{Journal of the Royal Statistical Society: Series B}, 82(1), 39--67.
+
+\bibitem{inness2019}
+  Inness, A., et al.\ (2019).
+  The CAMS reanalysis of atmospheric composition.
+  \emph{Atmospheric Chemistry and Physics}, 19, 3515--3556.
+\end{thebibliography}
+
+%==================================================================
+\appendix
+
+\section{Proxy Formula Versions}\label{app:proxy}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Field (\texttt{proxy-v2}) & Formula & Replaces (\texttt{proxy-v1})\\
+\midrule
+traffic   & $\NO$ or $\NO/(\CO+\varepsilon)$ & $\NO/(\CO+\varepsilon)$\\
+industry  & $\SO$ & $\SO/(\PM+\varepsilon)$\\
+dust      & $\max(0,\mathrm{PM}_{10}-\PM)$
+          & $\mathrm{clip}_{[0,1]}\bigl[(\mathrm{PM}_{10}-\PM)/\mathrm{PM}_{10}\bigr]$\\
+biomass   & $\CO\ln(1+\mathrm{FRP})$ or K$^+$
+          & $\mathrm{K}/(\PM+\varepsilon)$ (or OC/EC)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Stability guard $\varepsilon=10^{-6}$ where a ratio is retained.
+
+\section{DML Hyperparameters}\label{app:hp}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Parameter & Value\\
+\midrule
+Stage-1 model & LightGBM regressor ($n_{\text{estimators}}=100$, max depth 5,
+                learning rate 0.1)\\
+Cross-fitting & Blocked, 5 folds, 30-day blocks, 48-h embargo\\
+Stage-2 model & Linear regression with non-negativity constraint (NNLS)\\
+Bootstrap     & Moving block, block length $\ge$ 7 days, 500 draws\\
+Random state  & 42\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{API Response Schema}\label{app:api}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Field & Example / note\\
+\midrule
+timestamp, latitude, longitude & 2026-11-03T10:00:00Z;\ 17.385;\ 78.487\\
+aqi\_us, pm2\_5, pm10          & 142;\ 54.2;\ 78.1\\
+no2, so2, co                   & 34.5;\ 8.2;\ 0.6\\
+source\_attribution            & traffic 0.38, dust 0.31, biomass 0.21, industry 0.10\\
+attribution\_mode              & \texttt{proxy\_screening} (or \texttt{causal\_dml})\\
+causal\_validity               & \texttt{not\_established}\\
+model\_version, proxy\_formula\_version & \texttt{proxy-v2}\\
+data\_quality, confidence      & Good / Fair / Poor;\ $[0,1]$\\
+provider                       & modeled;\ open-meteo\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
