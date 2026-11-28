@@ -18,19 +18,23 @@ USAGE
   Weather helper (ERA5 via Open-Meteo archive, no key needed):
     python run_real_validation.py --download-weather 36.78 -119.77 2023-01-01 2024-12-31 weather.csv
 """
-import argparse, json, math, os, sys, warnings
+import argparse, json, os, sys, warnings
 import numpy as np
 import pandas as pd
-from scipy.optimize import nnls
 from scipy.stats import pearsonr, spearmanr
-from sklearn.model_selection import KFold
 import lightgbm as lgb
 
+from src.features.tracers import (V1_CONFOUNDERS, confounders, observations_per_day, prepare, ratio_proxies_v1,
+                                  tracers)
+from src.models.config import load_config, treatment_names
+from src.models.double_ml_engine import block_bootstrap_idx, blocked_splits, fit_dml, nnls_fit, nuisance_model
+
 warnings.filterwarnings("ignore")
-SRC = ["traffic", "industry", "dust", "biomass"]
-EPS = 1e-6
+CFG = load_config()
+SRC = ["traffic", "industry", "dust", "biomass"]       # PMF-side source names, in treatment order
+TREATMENTS = treatment_names(CFG)                      # proxy-v2 tracer names
 N_JOBS = 4
-SEED = 42
+SEED = CFG["seed"]
 
 
 # ----------------------------------------------------------------------------
@@ -86,43 +90,20 @@ def load_pmf(path, factor_map):
 
 
 def build_arrays(h, traffic_tracer):
+    """Treatments (proxy-v2 and the v1 baseline), confounders and outcome as aligned arrays."""
     need = ["pm25", "pm10", "no2", "so2", "co", "temp", "rh", "pblh", "ssrd", "precip", "frp"]
     miss = [c for c in need if c not in h.columns]
     if miss:
         sys.exit(f"hourly CSV is missing columns: {miss}")
-    h = h.copy()
-    dt_h = np.median(np.diff(h.index.values).astype("timedelta64[m]").astype(float)) / 60.0
-    steps = max(1, int(round(24.0 / dt_h)))
-    if "u" not in h or "v" not in h:
-        if "ws" not in h or "wd" not in h:
-            sys.exit("need wind: columns (ws, wd) or (u, v)")
-        th = np.radians(h["wd"])
-        h["u"], h["v"] = -h["ws"] * np.sin(th), -h["ws"] * np.cos(th)
-    pred = [c for c in need if c != "pm25"] + ["u", "v"] + [c for c in ("coarse", "k") if c in h]
-    h[pred] = h[pred].interpolate(limit=3, limit_area="inside")
-    h["frp"] = h["frp"].clip(lower=0)
-    h["prcp24"] = h["precip"].fillna(0).rolling("24h", min_periods=1).sum()
-    hour = h.index.hour.values + h.index.minute.values / 60.0
-    h["weekend"] = (h.index.dayofweek >= 5).astype(float)
-    wcols = ["temp", "rh", "pblh", "u", "v", "ssrd"]
-    W = np.c_[h[wcols].values, np.log1p(h["prcp24"].values)]
-    daily_cols = list(range(W.shape[1]))
-    if steps > 1:
-        W = np.c_[W, np.sin(2 * np.pi * hour / 24), np.cos(2 * np.pi * hour / 24)]
-    W = np.c_[W, h["weekend"].values]
-    daily_cols.append(W.shape[1] - 1)
-    Wv1 = h[["temp", "rh", "u", "v", "pblh"]].values
-    co = h["co"]
-    t_traffic = h["no2"] if traffic_tracer == "no2" else h["no2"] / (co + EPS)
-    if "coarse" in h:
-        t_dust, dust_src = h["coarse"], "independent coarse channel"
-    else:
-        t_dust, dust_src = (h["pm10"] - h["pm25"]).clip(lower=0), "PM10 - PM2.5 (differenced)"
-    t_bio = co * np.log1p(h["frp"])
-    T2 = np.c_[t_traffic, h["so2"], t_dust, t_bio]
-    bio_v1 = (h["k"] / (h["pm25"] + EPS)) if "k" in h else (t_bio / (h["pm25"] + EPS))
-    T1 = np.c_[h["no2"] / (co + EPS), h["so2"] / (h["pm25"] + EPS),
-               ((h["pm10"] - h["pm25"]).clip(lower=0) / (h["pm10"] + EPS)).clip(0, 1), bio_v1]
+    h = prepare(h)
+    steps = observations_per_day(h.index)
+    T2 = tracers(h, traffic_tracer, CFG)[TREATMENTS].values
+    Wdf = confounders(h, CFG)
+    W = Wdf.values
+    daily_cols = [i for i, c in enumerate(Wdf.columns) if c not in ("hour_sin", "hour_cos")]
+    T1 = ratio_proxies_v1(h, CFG).values
+    Wv1 = h[V1_CONFOUNDERS].values
+    dust_src = "independent coarse channel" if "coarse" in h else "PM10 - PM2.5 (differenced)"
     print(f"[info] resolution: {steps} obs/day | dust tracer: {dust_src} | traffic tracer: {traffic_tracer}"
           f" | v1 biomass: {'K/PM2.5' if 'k' in h else 'tracer/PM2.5 fallback'}")
     keep = np.isfinite(np.c_[h["pm25"].values, T2, T1, W, Wv1]).all(axis=1)
@@ -141,38 +122,12 @@ def subset(D, m):
 # Cross-fitting
 # ----------------------------------------------------------------------------
 def nuis():
-    return lgb.LGBMRegressor(n_estimators=100, max_depth=5, learning_rate=0.1, verbose=-1,
-                             n_jobs=N_JOBS, random_state=SEED)
+    return nuisance_model(CFG, N_JOBS)
 
 
-def blocked_splits(ts, k=5, block_days=30, embargo_h=48):
-    t0 = ts.min()
-    day = np.floor((ts - t0).total_seconds().values / 86400.0).astype(int)
-    blk = day // block_days
-    fold = blk % k
-    for f in range(k):
-        te = np.where(fold == f)[0]
-        if len(te) == 0:
-            continue
-        bad = np.zeros(len(ts), bool)
-        for b in np.unique(blk[fold == f]):
-            lo = t0 + pd.Timedelta(days=int(b) * block_days) - pd.Timedelta(hours=embargo_h)
-            hi = t0 + pd.Timedelta(days=int(b + 1) * block_days) + pd.Timedelta(hours=embargo_h)
-            bad |= np.asarray((ts >= lo) & (ts < hi))
-        tr = np.where(~bad)[0]
-        if len(tr) < 50:
-            continue
-        yield tr, te
-
-
-def random_splits(n, k=5):
-    for tr, te in KFold(k, shuffle=True, random_state=SEED).split(np.arange(n)):
-        yield tr, te
-
-
-def nnls_fit(X, y):
-    b, _ = nnls(X - X.mean(0), y - y.mean())
-    return b
+def cfg_blocked(ts):
+    cf = CFG["cross_fitting"]
+    return blocked_splits(ts, cf["n_folds"], cf["block_days"], cf["embargo_hours"], cf["min_train_rows"])
 
 
 def norm_share(c):
@@ -203,7 +158,7 @@ class ShapGBM:
     def fit(self, D):
         X = np.c_[D["T2"], D["W"]]; y = D["y"]
         phi = np.zeros((len(y), 4))
-        for tr, te in blocked_splits(D["ts"]):
+        for tr, te in cfg_blocked(D["ts"]):
             m = nuis().fit(X[tr], y[tr])
             phi[te] = m.predict(X[te], pred_contrib=True)[:, :4]
         self.model = nuis().fit(X, y)
@@ -217,24 +172,16 @@ class ShapGBM:
 
 
 class DML:
+    """Wraps the shared engine (src/models/double_ml_engine.py) for the validation protocol."""
     def __init__(self, name, tkey, wkey, cv):
         self.name, self.tkey, self.wkey, self.cv = name, tkey, wkey, cv
     def fit(self, D):
-        T, W, y = D[self.tkey], D[self.wkey], D["y"]
-        sp = blocked_splits(D["ts"]) if self.cv == "blocked" else random_splits(len(y))
-        Yr, Tr = np.zeros(len(y)), np.zeros_like(T, dtype=float)
-        for tr, te in sp:
-            Yr[te] = y[te] - nuis().fit(W[tr], y[tr]).predict(W[te])
-            for k in range(T.shape[1]):
-                Tr[te, k] = T[te, k] - nuis().fit(W[tr], T[tr, k]).predict(W[te])
-        self.T, self.Yr, self.Tr = T, Yr, Tr
-        self.beta = nnls_fit(Tr, Yr)
-        self.eff = Tr * self.beta
-        self.mT = [nuis().fit(W, T[:, k]) for k in range(T.shape[1])]
+        self.res = fit_dml(D[self.tkey], D[self.wkey], D["y"], ts=D["ts"], cv=self.cv, cfg=CFG, n_jobs=N_JOBS)
+        self.T, self.Yr, self.Tr, self.beta = self.res.T, self.res.Y_res, self.res.T_res, self.res.beta
+        self.eff = self.res.effects()
         return self
     def apply(self, Dn):
-        Tn, Wn = Dn[self.tkey], Dn[self.wkey]
-        return self.beta * (Tn - np.column_stack([m.predict(Wn) for m in self.mT]))
+        return self.res.apply(Dn[self.tkey], Dn[self.wkey])
     def share_draw(self, idx, mask):
         b = nnls_fit(self.Tr[idx], self.Yr[idx]); m = mask[idx]
         return norm_share(b * self.T[idx][m].mean(0)) if m.any() else np.full(4, np.nan)
@@ -242,8 +189,8 @@ class DML:
 
 def make_methods():
     return [NaiveOLS(), ShapGBM(),
-            DML("Earlier ratio proxies", "T1", "Wv1", "random"),
-            DML("DML, random K-fold", "T2", "W", "random"),
+            DML("Earlier ratio proxies (baseline)", "T1", "Wv1", "random_kfold"),
+            DML("DML, random K-fold (baseline)", "T2", "W", "random_kfold"),
             DML("DML, blocked + embargo (ours)", "T2", "W", "blocked")]
 
 
@@ -261,7 +208,7 @@ def pmf_residuals_oof(M, Wd):
     for k, s in enumerate(SRC):
         yk = M.loc[dates, s].values
         r = np.full(len(dates), np.nan)
-        for tr, te in blocked_splits(dates):
+        for tr, te in cfg_blocked(dates):
             r[te] = yk[te] - m_model().fit(X[tr], yk[tr]).predict(X[te])
         out[s] = r
     return out.dropna()
@@ -307,20 +254,13 @@ def mean_nan0(d):
     return float(np.where(np.isnan(v), 0.0, v).mean()), int(np.isnan(v).sum())
 
 
-def block_bootstrap_idx(rng, n, L):
-    L = min(L, max(1, n // 2))
-    nb = int(math.ceil(n / L))
-    starts = rng.integers(0, n - L + 1, nb)
-    return np.concatenate([np.arange(s, s + L) for s in starts])[:n]
-
-
 # ----------------------------------------------------------------------------
 # Main evaluation
 # ----------------------------------------------------------------------------
 def evaluate(D, M, args):
     rng = np.random.default_rng(args.seed)
     ts, steps = D["ts"], D["steps"]
-    min_cov = max(1, int(0.75 * steps))
+    min_cov = max(1, int(CFG["validation"]["min_day_coverage"] * steps))
     Wd = to_daily(D["W"][:, D["daily_cols"]], ts, min_cov)
     Wd.columns = [f"w{i}" for i in range(Wd.shape[1])]
     Mres = pmf_residuals_oof(M, Wd)
@@ -436,9 +376,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--hourly-csv"); ap.add_argument("--pmf-csv")
     ap.add_argument("--factor-map", default="{}", help="JSON: source -> list of PMF factor column names")
-    ap.add_argument("--traffic-tracer", choices=["no2", "ratio"], default="no2")
-    ap.add_argument("--n-boot", type=int, default=500); ap.add_argument("--boot-days", type=int, default=7)
-    ap.add_argument("--holdout", type=float, default=0.2)
+    ap.add_argument("--traffic-tracer", choices=["no2", "ratio"], default=CFG["traffic_tracer"])
+    ap.add_argument("--n-boot", type=int, default=CFG["bootstrap"]["n_draws"])
+    ap.add_argument("--boot-days", type=int, default=CFG["bootstrap"]["block_days"])
+    ap.add_argument("--holdout", type=float, default=CFG["validation"]["holdout_fraction"])
     ap.add_argument("--seed", type=int, default=SEED); ap.add_argument("--n-jobs", type=int, default=N_JOBS)
     ap.add_argument("--out-dir", default="validation_out")
     ap.add_argument("--demo", action="store_true", help="run on simulated data (pipeline test only)")

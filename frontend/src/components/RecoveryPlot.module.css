@@ -1,0 +1,77 @@
+.fig {
+  margin: 0;
+  max-width: 860px;
+  overflow-x: auto;
+}
+.svg {
+  min-width: 540px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.grid {
+  stroke: var(--line);
+}
+.row {
+  stroke: var(--line);
+  stroke-dasharray: 1 3;
+}
+.tick {
+  fill: var(--ink-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.axis {
+  fill: var(--ink-2);
+  font-size: 11px;
+  font-weight: 560;
+}
+.src {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.err {
+  stroke: var(--ink-3);
+  stroke-width: 1.4;
+}
+.ring {
+  fill: var(--bg);
+  stroke: var(--ink-3);
+  stroke-width: 1.6;
+}
+.square {
+  fill: var(--ink-3);
+}
+.diamond {
+  fill: var(--bg);
+  stroke: var(--ink-2);
+  stroke-width: 1.6;
+}
+.dot {
+  fill: var(--ink);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+.undef {
+  fill: var(--ink-3);
+  font-size: 10px;
+  font-style: italic;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-top: 12px;
+  font-size: var(--fs-s);
+  color: var(--ink-2);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend span[data-ours="true"] {
+  color: var(--ink);
+  font-weight: 650;
+}

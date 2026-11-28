@@ -1,0 +1,108 @@
+.pipeline {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px clamp(20px, 3vw, 40px);
+}
+.pipeline li {
+  counter-increment: step;
+  position: relative;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-strong);
+}
+.pipeline li::before {
+  content: counter(step);
+  font-size: var(--fs-xl);
+  font-weight: 750;
+  font-variation-settings: "wdth" 125;
+  display: block;
+  line-height: 1;
+  margin-bottom: 8px;
+  color: var(--ink-3);
+}
+.pipeline h3 {
+  font-size: var(--fs-m);
+  margin-bottom: 6px;
+}
+.pipeline p {
+  font-size: var(--fs-s);
+  color: var(--ink-2);
+}
+.arch {
+  margin: 0;
+  overflow-x: auto;
+}
+.arch svg {
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+  display: block;
+  color: var(--ink-2);
+}
+.box rect,
+.boxStrong rect,
+.boxDash rect {
+  fill: var(--raised);
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.boxStrong rect {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.boxDash rect {
+  stroke-dasharray: 6 4;
+  fill: var(--surface);
+}
+.t {
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+.st {
+  fill: var(--ink-2);
+  font-size: 11px;
+}
+.arrow path {
+  stroke: currentColor;
+  stroke-width: 1.4;
+  fill: none;
+}
+.formulas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 40px;
+}
+.formulas > div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.note {
+  margin-top: 14px;
+  font-size: var(--fs-s);
+  color: var(--ink-2);
+}
+.limits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 48px;
+  margin: 0;
+}
+.limits dt {
+  font-weight: 650;
+}
+.limits dd {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+@media (max-width: 820px) {
+  .pipeline,
+  .formulas,
+  .limits {
+    grid-template-columns: 1fr;
+  }
+}

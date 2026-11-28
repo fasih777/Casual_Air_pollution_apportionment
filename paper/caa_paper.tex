@@ -1,0 +1,937 @@
+% Causal Air Apportionment -- conference paper.
+% Every number in the text comes from ../generated/numbers.tex and the tables in ../generated/,
+% written by experiments/synthetic_study.py and experiments/make_figures.py. Do not type numbers by hand.
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\normalfont\scshape\centering}{\Roman{section}.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\itshape}{\Alph{subsection}.}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\captionsetup{font=small,labelsep=period}
+\setlength{\bibsep}{1pt}
+
+\input{../generated/numbers.tex}
+\input{../generated/numbers_real.tex}
+
+\newcommand{\PM}{\mathrm{PM}_{2.5}}
+\newcommand{\PMten}{\mathrm{PM}_{10}}
+\newcommand{\NOtwo}{\mathrm{NO}_2}
+\newcommand{\SOtwo}{\mathrm{SO}_2}
+\newcommand{\CO}{\mathrm{CO}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{\Large\bfseries When Can Routine Monitors Stand In for Filter Chemistry?\\
+Blocked Double Machine Learning for PM$_{2.5}$ Source Apportionment, and Where It Breaks}
+
+\author{%
+Shaik Fasihuddin$^{*}$, Dasarla Ganesh, Gedala Rakesh, Sivaraju Naga Sri Teja, P.~Kalpana\\[2pt]
+\normalsize Department of Computer Science and Engineering\\
+\normalsize Koneru Lakshmaiah Education Foundation, Hyderabad, India\\[2pt]
+\normalsize $^{*}$Corresponding author: \texttt{shaikfasihuddin.050107@gmail.com}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Knowing which emission sources drive fine particulate matter (PM$_{2.5}$) is the
+starting point of any clean-air plan, yet the standard receptor models need weeks of
+filter sampling and laboratory chemistry that most cities do not have. We ask whether
+routinely monitored gases, coarse particle mass and weather can recover source effects
+instead, and under what conditions. We cast the question as a partially linear causal
+model and estimate it with double machine learning (DML): gradient-boosted trees remove
+the influence of meteorology from both PM$_{2.5}$ and four source tracers, and a
+non-negative second stage gives one effect per source. Two design choices matter. The
+tracers never contain PM$_{2.5}$, which removes a mechanical feedback that biased an
+earlier ratio-based formulation, and cross-fitting is blocked in time with an embargo,
+so that serially correlated hourly data cannot leak between training and test folds.
+In a simulation where weather drives both the tracers and PM$_{2.5}$, blocked DML
+recovers the true effects to within a ratio of \DMLRatioLo--\DMLRatioHi, while ordinary
+regression overstates them by factors of \NaiveRatioLo--\NaiveRatioHi\ and adding linear
+weather terms does not fix this. The same experiments show where the method breaks:
+classical noise in a tracer is amplified by the very residualisation that removes
+confounding, so error grows from a few percent to \MapDMLNoiseHalfConfOne\% when tracer
+noise reaches half of its standard deviation, records shorter than about six months are
+unreliable, and block-bootstrap intervals under-cover for the most weather-driven tracers.
+On real data we compare the estimator with an independent reference: positive matrix
+factorisation of measured filter chemistry at four US sites. Weather-adjusted daily traffic and
+dust contributions agree modestly with the PMF factors (mean $r=\EpaMeanBlockedTraffic$ and
+\EpaMeanBlockedDust; \EpaMeanHeldTraffic\ and \EpaMeanHeldDust\ on held-out data) and more
+closely than ordinary regression in \EpaWins\ of \EpaWinTotal\ comparisons, while SO$_2$ does not
+track the sulphate-rich industrial factor at all ($r=\EpaMeanBlockedIndustry$) and a tracer built
+from satellite fire power agrees only weakly with the burning factor ($r=\EpaMeanBlockedBiomass$).
+In Delhi, the
+COVID-19 lockdown lowers the estimated traffic contribution by \LockTraffic~$\mu$g\,m$^{-3}$
+against \PlaceboTraffic\ in a placebo year, and Diwali fireworks are left largely unexplained
+rather than credited to a source, apart from a \DiwaliIndLo--\DiwaliIndHi\% share wrongly given
+to industry through SO$_2$. We release the estimator, its configuration and tests, and a live air-quality service for
+Indian cities that labels its source estimates as screening rather than causal.
+\end{abstract}
+
+\noindent\textbf{Index terms:} source apportionment, PM$_{2.5}$, double machine learning,
+causal inference, measurement error, time-series cross-validation.
+
+%=====================================================================
+\section{Introduction}
+
+Exposure to ambient PM$_{2.5}$ is among the largest environmental risks to health
+worldwide \cite{murray2020}. Cities respond by restricting traffic, regulating
+industrial fuels, controlling construction dust and banning open burning, and each of
+those measures is justified by an estimate of how much the targeted source contributes.
+In practice such estimates come from receptor models, chiefly the chemical mass balance
+(CMB) model \cite{watson1990} and positive matrix factorisation (PMF)
+\cite{paatero1994,norris2014}. Both need the chemical composition of particles collected
+on filters, typically one 24-hour sample every third or sixth day, analysed in a
+laboratory. Composition networks of this kind cover a small fraction of the monitored
+world, and Indian source-apportionment studies, for example, have been one-off campaigns
+rather than continuous records \cite{guttikunda2014,iitk2016,teri2018,karagulian2015}.
+
+Continuous monitors are far more common. India's national network alone reports hourly
+PM$_{2.5}$, PM$_{10}$, NO$_2$, SO$_2$ and CO at several hundred stations. These gases
+are imperfect but informative fingerprints of sources: NO$_2$ is emitted mainly by
+combustion engines, SO$_2$ by sulphur-bearing fuels in industry and power generation,
+coarse particles by mechanically raised dust, and CO, together with satellite fire
+detections, by burning. If their variation could be translated into source effects on
+PM$_{2.5}$, every such station would become a low-cost apportionment site.
+
+The obstacle is meteorology. When the boundary layer collapses on a calm winter night,
+every pollutant rises together, whatever its source. A regression of PM$_{2.5}$ on
+NO$_2$ then credits traffic with the effect of the shallow boundary layer, and the error
+is not small: in our simulations it doubles the traffic effect. This is a confounding
+problem in the causal-inference sense \cite{pearl2009}, and double machine learning
+(DML) \cite{chernozhukov2018} is designed for it: flexible models absorb the influence of
+the confounders on both the outcome and the treatments, and the effect is estimated from
+what remains.
+
+Applying DML to hourly air-quality data is not routine, and this paper is about the
+details that decide whether it works. Our contributions are:
+\begin{enumerate}
+\item A formulation with \emph{non-endogenous tracers}: none of the four treatments
+contains PM$_{2.5}$. We show that ratio tracers such as SO$_2$/PM$_{2.5}$, used in an
+earlier version of this work, push the dust effect to zero in \VoneDustZero\% of
+simulated runs and raise the share error from \DMLShareErr\ to \VoneShareErr\
+percentage points.
+\item An estimator with \emph{blocked temporal cross-fitting} and a 48-hour embargo,
+non-negative second stage, moving-block bootstrap and routine diagnostics, implemented
+once and configured from a single file.
+\item A \emph{simulation stress test} in which weather drives both tracers and
+PM$_{2.5}$. It shows that the estimator removes confounding bias, and also maps where it
+fails: tracer measurement noise, short records and interval coverage.
+\item An analytical explanation of the main failure: residualising a tracer on weather
+removes signal but not instrument noise, so attenuation is worst exactly for the tracers
+that weather explains best.
+\item A \emph{real-data evaluation} against independent PMF solutions computed from
+measured filter chemistry at four US sites, and two natural experiments in Delhi (the 2020
+COVID-19 lockdown and Diwali), reported with their negative findings.
+\item An open implementation and a deployed service that separates screening estimates from
+causal ones.
+\end{enumerate}
+
+%=====================================================================
+\section{Related Work}
+
+\textit{Receptor models.} CMB solves a mass balance with known source profiles
+\cite{watson1990,chow2002}; PMF factorises a matrix of species concentrations into
+non-negative profiles and contributions weighted by measurement uncertainty
+\cite{paatero1994,norris2014}. Reviews document their maturity and their dependence on
+speciated filters and on expert matching of factors to sources
+\cite{hopke2016,viana2008,belis2013}. Organic molecular markers sharpened such
+apportionments in California's San Joaquin Valley \cite{schauer2000,chen2007}. Closest
+in spirit to our aim, Hagan \emph{et al.} showed that factor analysis of low-cost gas and
+particle sensors in Delhi recovers source factors that align with research-grade aerosol
+measurements over a six-week campaign \cite{hagan2019}.
+
+\textit{Machine learning and meteorological normalisation.} Random-forest models that
+predict concentrations from weather and time, then average over resampled weather,
+remove meteorological variation from trends \cite{grange2018,grange2019,vu2019}; this
+``deweathering'' is now standard for evaluating interventions, including COVID-19
+lockdowns in India \cite{sharma2020}. Deweathering removes weather from a single series
+but does not apportion it among sources.
+
+\textit{Double machine learning.} DML estimates a low-dimensional parameter in the
+presence of high-dimensional nuisance functions by combining Neyman-orthogonal moments
+with cross-fitting \cite{chernozhukov2018}, building on Robinson's partially linear
+model \cite{robinson1988}. Extensions treat dynamic and time-varying treatments
+\cite{lewis2021}, and open implementations exist \cite{bach2022}. Cross-fitting in
+standard DML assumes independent observations; for dependent data, blocked validation
+schemes are recommended \cite{bergmeir2012,roberts2017}, and block resampling provides
+inference \cite{kunsch1989}.
+
+\textit{Causal inference in air quality.} Air-pollution epidemiology has argued for
+potential-outcomes thinking when evidence is meant to support regulation
+\cite{zigler2014,carone2020}; our setting differs in that the ``treatments'' are source
+tracers and the outcome is the pollutant itself, but the same separation of design and
+analysis applies. DoWhy formalises identification assumptions and refutation tests
+\cite{sharma2021dowhy}, and omitted-variable sensitivity can be summarised by
+robustness values \cite{cinelli2020}. To our knowledge, no prior work combines DML,
+blocked cross-fitting and source tracers to apportion PM$_{2.5}$, or reports where such
+an approach fails.
+
+%=====================================================================
+\section{Problem Setup}\label{sec:setup}
+
+At one monitor, let $Y_t$ be PM$_{2.5}$ in hour $t$, $\bm T_t\in\mathbb{R}^K$ the
+$K=4$ source tracers and $\bm W_t$ the confounders:
+temperature, relative humidity, boundary-layer height, the two wind components, surface
+solar radiation, $\log(1+\text{24-h precipitation})$, sine and cosine of the hour, and a
+weekend indicator. Boundary-layer height and wind govern dilution, humidity governs
+particle growth, solar radiation drives the photochemistry that converts SO$_2$ and NO$_2$
+into particles, and precipitation removes them.
+
+We assume the partially linear model
+\begin{equation}\label{eq:plm}
+Y_t=\sum_{k=1}^{K}\beta_k T_{k,t}+g(\bm W_t)+\varepsilon_t,\qquad
+\E[\varepsilon_t\mid \bm T_t,\bm W_t]=0,
+\end{equation}
+where $g$ is unknown and $\beta_k\ge0$ is the change in PM$_{2.5}$ per unit change of
+tracer $k$ with weather held fixed.
+
+Fig.~\ref{fig:dag} shows the assumed causal structure. Emissions are latent; tracers are
+their measured consequences. The coefficient $\beta_k$ is therefore
+\emph{tracer-referenced}: it describes PM$_{2.5}$ that moves with tracer $k$, and it
+equals an emission effect only if the tracer is proportional to its source's emissions.
+We make all claims at the tracer level.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=0.55cm and 0.9cm,
+  box/.style={draw,rounded corners=2pt,minimum height=0.6cm,font=\footnotesize,align=center},
+  lat/.style={box,dashed}]
+  \node[lat] (E) {Emissions\\$E_k$};
+  \node[box,right=of E] (T) {Tracer\\$T_k$};
+  \node[box,right=of T] (Y) {PM$_{2.5}$\\$Y$};
+  \node[box,above=0.6cm of T] (W) {Weather and time $\bm W$};
+  \draw[->] (E)--(T);
+  \draw[->,thick] (T)--node[above,font=\scriptsize]{$\beta_k$}(Y);
+  \draw[->] (E) to[bend right=30] (Y);
+  \draw[->] (W)--(T);
+  \draw[->] (W.east)-|(Y.north);
+  \draw[->] (W.west)-|(E.north);
+\end{tikzpicture}
+\caption{Assumed causal graph for one source. Weather affects emissions, tracers and
+PM$_{2.5}$; conditioning on $\bm W$ closes the back-door paths. The dashed node is
+unobserved.}\label{fig:dag}
+\end{figure}
+
+\textit{Assumptions.} (A1)~No unmeasured common cause of $\bm T$ and $Y$ outside $\bm W$.
+(A2)~Overlap: each tracer varies given the weather, $\mathrm{Var}(T_k\mid\bm W)>0$.
+(A3)~Weak dependence: after conditioning, the series is mixing, so that blocks of a few
+weeks are approximately independent. (A4)~Tracer fidelity: tracers follow their sources
+with classical measurement error and are not functions of $Y$.
+
+%=====================================================================
+\section{Method}\label{sec:method}
+
+\subsection{Non-endogenous tracers}
+Table~\ref{tab:tracers} lists the four tracers. The earlier formulation used ratios
+with PM$_{2.5}$ in the denominator, such as SO$_2$/PM$_{2.5}$. That violates (A4) by
+construction: a positive shock $\varepsilon_t$ raises $Y_t$ and therefore lowers the
+tracer, so the tracer is negatively correlated with the error term no matter which
+confounders are controlled. Our tracers avoid PM$_{2.5}$ entirely; the ratio versions are
+kept only as a baseline.
+
+\begin{table}[t]
+\centering\small
+\caption{Source tracers (treatments). None contains PM$_{2.5}$.}\label{tab:tracers}
+\begin{tabular}{@{}lp{2.5cm}p{3.4cm}@{}}
+\toprule
+Source & Tracer & Main caveat\\
+\midrule
+Traffic & NO$_2$ & also emitted by industry\\
+Industry & SO$_2$ & gas precursor; sulphate forms over hours\\
+Dust & $\max(0,\PMten-\PM)$ & differencing couples two sensors' errors\\
+Biomass & $\CO\cdot\ln(1+\mathrm{FRP})$ & needs satellite fire power (FRP)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Estimator}
+Stage one estimates the nuisance functions $m_Y(\bm W)=\E[Y\mid\bm W]$ and
+$m_k(\bm W)=\E[T_k\mid\bm W]$ with LightGBM \cite{ke2017} and forms out-of-fold residuals
+$\tilde Y_t=Y_t-\hat m_Y(\bm W_t)$ and $\tilde T_{k,t}=T_{k,t}-\hat m_k(\bm W_t)$.
+By the Frisch--Waugh--Lovell argument \cite{frisch1933,robinson1988}, regressing
+$\tilde Y$ on $\tilde{\bm T}$ recovers $\bm\beta$ in (\ref{eq:plm}). Stage two solves
+\begin{equation}
+\hat{\bm\beta}=\arg\min_{\bm\beta\ge\bm0}\ \sum_t\Bigl(\tilde Y_t-\sum_k\beta_k\tilde T_{k,t}\Bigr)^2 ,
+\end{equation}
+a non-negative least-squares problem; a source cannot remove particles. The estimated
+contribution of source $k$ in hour $t$ is $\hat\beta_k\tilde T_{k,t}$, its deviation from
+what the weather alone would predict.
+
+\subsection{Blocked cross-fitting with embargo}
+Standard DML shuffles observations into folds. With hourly data, the hours either side of
+a test hour then sit in the training set, and serial correlation lets the nuisance models
+partly memorise the test data. We instead cut the record into consecutive 30-day blocks,
+assign blocks to five folds in rotation, and drop from training every hour within 48 hours
+of a test block (Algorithm~\ref{alg:cv}). Each nuisance prediction is then genuinely
+out of time.
+
+\begin{algorithm}[t]
+\caption{Blocked cross-fitting with embargo}\label{alg:cv}
+\small
+\begin{algorithmic}[1]
+\State block $b(t)\gets\lfloor \mathrm{day}(t)/30\rfloor$; fold $f(t)\gets b(t)\bmod 5$
+\For{$f=0,\dots,4$}
+  \State test $\mathcal{E}\gets\{t: f(t)=f\}$
+  \State train $\mathcal{R}\gets\{t\notin\mathcal{E}:\ \text{no } s\in\mathcal{E}\text{ with }|t-s|<48\,\mathrm{h}\}$
+  \State fit $\hat m_Y,\hat m_1,\dots,\hat m_K$ on $\mathcal{R}$; residualise on $\mathcal{E}$
+\EndFor
+\State solve the NNLS problem on the pooled residuals
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Inference and diagnostics}
+Intervals come from a moving-block bootstrap \cite{kunsch1989} with one-week blocks
+applied to the cross-fitted residuals; the non-negativity constraint makes classical
+standard errors invalid at the boundary. Every fit reports the nuisance $R^2$ for the
+outcome and each tracer, the share of each tracer's variance left after residualisation
+(an overlap diagnostic for A2), and the correlations between residualised tracers.
+All settings are held in one configuration file that also generates the hyperparameter
+table in Appendix~\ref{app:hp}.
+
+\subsection{Why residualisation amplifies tracer noise}\label{sec:me}
+Suppose the monitor records $T_k=T^{*}_k+u_k$, where $u_k$ is classical noise with
+variance $\sigma_k^2$, independent of everything else. The nuisance model removes
+$\E[T^{*}_k\mid\bm W]$ but cannot remove $u_k$, so for a single tracer
+\begin{equation}\label{eq:atten}
+\operatorname{plim}\hat\beta_k=\lambda_k\beta_k,\qquad
+\lambda_k=\frac{(1-R^2_k)\,\mathrm{Var}(T^{*}_k)}{(1-R^2_k)\,\mathrm{Var}(T^{*}_k)+\sigma_k^2},
+\end{equation}
+where $R^2_k$ is the share of the true tracer's variance explained by the weather.
+Ordinary errors-in-variables attenuation \cite{fuller1987} is the case $R^2_k=0$. The
+factor $(1-R^2_k)$ is the price of removing confounding: the more strongly weather drives
+a tracer, the less signal survives and the larger the noise looms. The residual variance
+share reported by the estimator is a direct estimate of $(1-R^2_k)$ plus the noise share,
+so it warns where (\ref{eq:atten}) bites.
+
+%=====================================================================
+\section{Simulation Stress Test}\label{sec:synth}
+
+\subsection{Design}
+We simulate one year of hourly data (8{,}760 hours) per run. Temperature, boundary-layer
+height and wind speed follow seasonal and diurnal cycles with autocorrelated noise. A
+stagnation index, inversely proportional to boundary-layer height and wind, raises all
+four true tracers and adds a nonlinear background to PM$_{2.5}$, with a strength parameter
+(1 by default; 0 means no confounding). Tracers have their own autocorrelated variation,
+PM$_{2.5}$ follows (\ref{eq:plm}) with $\bm\beta=(0.8,1.5,0.3,1.0)$ plus autocorrelated
+noise, and measured tracers carry classical noise equal to 10\% of their standard
+deviation. The ratio tracers of the earlier formulation are computed from the same data.
+We compare four estimators: naive non-negative regression of $Y$ on $\bm T$; ordinary
+least squares that adds linear weather terms; DML with shuffled five-fold cross-fitting;
+and DML with blocked cross-fitting (ours). Each setting is replicated 20 times with
+different seeds, and intervals use 300 bootstrap draws. All code is in the repository.
+
+\subsection{Removing confounding}
+Fig.~\ref{fig:recovery} and Table~\ref{tab:synth} give the results. Naive regression
+overstates every effect, by a factor of \NaiveRatioLo\ to \NaiveRatioHi, because the
+stagnation index raises tracers and PM$_{2.5}$ together. Adding linear weather terms
+helps little (\LinRatioLo--\LinRatioHi), because the confounding is nonlinear. Both DML
+variants recover the effects closely; blocked DML gives ratios of
+\DMLRatioLo--\DMLRatioHi\ and a mean share error of \DMLShareErr\ percentage points,
+against \NaiveShareErr\ for naive regression. In this simulator the shuffled and blocked
+point estimates are similar (\RandRatioLo--\RandRatioHi\ for shuffled folds); the
+difference appears in the intervals (Section~\ref{sec:coverage}).
+
+The ratio tracers fail as predicted. With PM$_{2.5}$ in their denominators, the dust
+coefficient is set to zero in \VoneDustZero\% of runs and the share error rises to
+\VoneShareErr\ percentage points, even though the same blocked estimator is used.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/recovery.pdf}
+\caption{Estimated over true effect, $\hat\beta_k/\beta_k$, for four estimators
+(mean $\pm$ s.d.\ over 20 runs). The dashed line marks a perfect estimate.}\label{fig:recovery}
+\end{figure}
+
+\begin{table*}[t]
+\centering\small
+\caption{Simulation results over 20 runs (mean $\pm$ s.d.\ where shown). Share error is
+the absolute difference between estimated and true source shares. Coverage is the share
+of runs whose 95\% block-bootstrap interval contains the true $\beta_k$.}\label{tab:synth}
+\input{../generated/table_synthetic.tex}
+\end{table*}
+
+\subsection{Diagnostics}
+The weather models explain most of the variation in PM$_{2.5}$ (nuisance
+$R^2=\NuisRtwoY$) and much of the variation in each tracer (Table~\ref{tab:diag}). After
+residualisation only \ResVarTraffic\ of the traffic tracer's variance remains, against
+\ResVarDust\ for dust. Following (\ref{eq:atten}), the traffic effect is therefore the
+most exposed to measurement noise, which is what we observe next.
+
+\begin{table}[t]
+\centering\small
+\caption{Diagnostics of blocked DML, averaged over the 20 runs.}\label{tab:diag}
+\resizebox{\columnwidth}{!}{\input{../generated/table_diagnostics.tex}}
+\end{table}
+
+\subsection{Where the method breaks}\label{sec:failure}
+We varied the confounding strength (0 to 2) and the tracer noise (0 to half a standard
+deviation) on a grid, with five runs per cell (Fig.~\ref{fig:failure}). Without
+confounding, naive regression is as good as DML (error \MapNaiveConfZeroClean\%), but with
+any confounding its error reaches \MapNaiveConfOneClean\% and up to \MapNaiveMax\%. DML
+stays below \MapDMLCleanMax\% while tracer noise is small. Noise, however, hurts DML
+sharply: at half a standard deviation its error is \MapDMLNoiseHalfConfZero\% without
+confounding, \MapDMLNoiseHalfConfOne\% at the default strength and
+\MapDMLNoiseHalfConfTwo\% at double strength. Error growing with confounding at fixed noise
+is the signature of (\ref{eq:atten}). In practice, \emph{instrument quality, not
+confounding, is the binding constraint} once DML is used.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/failure_map.pdf}
+\caption{Mean absolute error of $\hat\beta$ (\%) over a grid of confounding strength and
+tracer noise, five runs per cell. Left: naive regression; right: blocked DML.}\label{fig:failure}
+\end{figure}
+
+\textit{Record length.} Fig.~\ref{fig:size} varies the record from 90 to 730 days. With
+90 days, only three 30-day blocks exist and the mean error is \SizeErrNinety\%; it falls to
+\SizeErrOneEighty\% at 180 days and \SizeErrThreeSixtyFive\% at one year. We therefore
+recommend at least six months of hourly data.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/sample_size.pdf}
+\caption{Effect recovery against record length for blocked DML (mean, shaded $\pm$ s.d.,
+five runs).}\label{fig:size}
+\end{figure}
+
+\subsection{Interval coverage}\label{sec:coverage}
+Nominal 95\% intervals should contain the truth in about 95\% of runs. For blocked DML
+they do so for biomass and nearly for dust, but not for industry and traffic
+(Table~\ref{tab:coverage}); shuffled cross-fitting is worse still (\CovRandomIndustry\% and
+\CovRandomTraffic\%). We tested the two explanations a reviewer would offer first.
+
+\textit{Is the interval too narrow?} The residual bootstrap does not refit the nuisance models,
+so it could miss their variability. A nested moving-block bootstrap that resamples 7-day blocks
+of the raw hourly data and refits every LightGBM model and the second stage in each draw
+(\RefitSeeds\ runs, \RefitDraws\ draws each, limited by computing time) changes interval widths
+by \RefitWidenLo\% to $+$\RefitWidenHi\%, but traffic coverage stays low (\RefitCovTraffic\%).
+The residual-bootstrap width is in fact about right: across the 20 runs the traffic estimate
+has standard deviation \SdTraffic, against an implied bootstrap standard error of \SeTraffic.
+
+\textit{Is the estimate biased?} Yes, and from two sources that pull in opposite directions.
+Measurement noise attenuates the coefficients as predicted by (\ref{eq:atten}). Correcting for
+it with an errors-in-variables second stage that subtracts the known noise variance from the
+residual moment matrix reverses the sign of the traffic bias rather than removing it
+($+$\EivBiasTraffic\%), because a second bias remains: without any noise, blocked DML
+overestimates traffic by about 5\%, and three- to six-fold larger nuisance models do not remove
+it. The cause is residual confounding at the extremes of stagnation, where trees fit the shared
+dependence of tracers and PM$_{2.5}$ on the boundary layer least well. Under-coverage is
+therefore a bias of about 1.5 standard errors, not an interval that is too narrow, and no
+resampling scheme centred on the estimate can repair it. We report intervals as measures of
+precision and state the expected bias alongside them.
+
+\begin{table}[t]
+\centering\small
+\caption{Why 95\% intervals under-cover (simulation, 365 days, tracer noise 10\%). Bias is the
+mean estimate relative to the true $\beta$. EIV: errors-in-variables second stage with the true
+noise variance. The nested refit bootstrap was run on four runs only.}\label{tab:coverage}
+\resizebox{\columnwidth}{!}{\input{../generated/table_coverage.tex}}
+\end{table}
+
+%=====================================================================
+\section{Validation Against Filter-Based PMF}\label{sec:real}
+
+\textit{Sites and data.} The test needs sites with both filter chemistry and hourly gases. From
+the US EPA AirData archive \cite{epaairdata} we selected, by a fixed rule written before any
+model was run, sites of the Chemical Speciation Network (CSN) \cite{solomon2014} that had at
+least 80 speciation samples a year in at least three of the years 2016--2019 and at least 60\%
+hourly coverage of PM$_{2.5}$, PM$_{10}$, NO$_2$, SO$_2$ and CO in every year, taking at most one
+site per state. Four sites qualified: Sioux Falls (South Dakota), Reno (Nevada), Baton Rouge
+(Louisiana) and Albuquerque (New Mexico), a mix of a small plains city, a high desert valley, a
+petrochemical corridor and a dusty southwestern city (Table~\ref{tab:sites}). Meteorology is
+ERA5 \cite{hersbach2020}, including boundary-layer height, aligned to local standard time.
+
+\begin{table*}[t]
+\centering\small
+\caption{Validation sites, 2016--2019: filter days available to PMF, share of hours with all five
+monitored species, and mean $\pm$ s.d.\ of hourly concentrations.}\label{tab:sites}
+\input{../generated/table_sites.tex}
+\end{table*}
+
+\textit{Reference.} For each site we ran PMF with EPA's open-source ESAT toolkit
+\cite{smith2024esat}, which reimplements PMF5 \cite{norris2014}, on 20 species (sulphate,
+nitrate, ammonium, organic and elemental carbon and 15 elements). Uncertainties follow the
+equation-based approach of Polissar \emph{et al.} \cite{polissar1998} with method detection
+limits from the CSN quality report \cite{csn2018}; species with signal-to-noise below 0.5 were
+excluded and those between 0.5 and 1 down-weighted by a factor of three \cite{norris2014,reff2007}.
+We fixed six factors at every site, chose the best of 20 random starts, and named factors by their
+marker species (EC, OC, Zn, Cu, Fe for traffic; SO$_4$, V, Ni, Pb for industry and fuel oil;
+Si, Al, Ca, Ti for dust; K and Br for burning). Factor contributions were scaled to mass by
+non-negative regression on daily PM$_{2.5}$, which explained $R^2=\PmfMassRLo$--\PmfMassRHi\ of
+it. The reference therefore uses filter chemistry the estimator never sees. It is still a model:
+at Baton Rouge the traffic and burning markers loaded on the same factor at five, six and seven
+factors, and filter samples are available only every third or sixth day
+(\PmfDaysLo--\PmfDaysHi\ days per site). The burning tracer uses daily fire radiative power
+from the VIIRS 375~m active-fire product \cite{schroeder2014}, obtained from NASA FIRMS
+\cite{firms}, summed over detections within 100~km of each site.
+
+\textit{Protocol.} The estimator and four baselines (regression, gradient boosting with SHAP attributions
+\cite{lundberg2017}, the earlier ratio tracers and shuffled DML) were run on
+the hourly record, contributions were averaged to the filter days, and the weather-expected part
+was removed from both the estimate and the reference before computing correlations; the last
+20\% of the record, in time, is a held-out block never used to fit any model.
+
+\textit{Results.} Table~\ref{tab:epa} and Fig.~\ref{fig:epa} give the correlations. For traffic,
+blocked DML agrees with the PMF factor at every site ($r=0.24$--$0.41$, mean
+\EpaMeanBlockedTraffic, held-out \EpaMeanHeldTraffic), more closely than ordinary regression (mean
+\EpaMeanNaiveTraffic). For dust the agreement is the strongest in the study (mean
+\EpaMeanBlockedDust\ against \EpaMeanNaiveDust\ for regression), except at Reno, where the dust
+coefficient was set to zero and the correlation is undefined. Counting the traffic and dust
+comparisons in which both are defined, together with burning, DML is closer to PMF than
+regression in \EpaWins\ of \EpaWinTotal. Shuffled cross-fitting gives almost the same point estimates; on real data, as in
+the simulation, blocking matters mainly for honest out-of-time error, not for the coefficient.
+Gradient boosting with SHAP attributions is inconsistent, best at one site for dust and worst at
+two others.
+
+Burning agrees only weakly (mean $r=\EpaMeanBlockedBiomass$, held-out
+\EpaMeanHeldBiomass), from $-0.05$ at Albuquerque to 0.31 at Baton Rouge, and DML is no better
+than regression here (\EpaMeanNaiveBiomass). Two reasons are visible in the data. Much of the
+burning signal at US sites is residential wood smoke and smoke carried from fires more than
+100~km away, neither of which local fire detections see; and at Baton Rouge the PMF solution
+merges the traffic and burning markers into one factor, so that site's burning correlation is
+partly a traffic correlation.
+
+The industrial result is negative. SO$_2$ is essentially uncorrelated with the sulphate-rich
+factor at all four sites (mean $r=\EpaMeanBlockedIndustry$, held-out \EpaMeanHeldIndustry). This
+is what atmospheric chemistry suggests: particulate sulphate at these sites is largely
+secondary and regional, formed hours to days downwind of distant SO$_2$ sources, while the local
+SO$_2$ monitor sees nearby plumes. A same-hour local tracer cannot represent a source whose
+particles arrive from elsewhere, and the method should not be used to apportion secondary
+sulphate. Replacing same-hour SO$_2$ by its trailing 6-, 24- or 48-hour mean, as a crude
+allowance for conversion time, does not help (per-site $r$: \LagRSix; \LagRDay; \LagRTwoDay), which
+points to regional transport rather than local delay; trajectory-weighted precursors would be
+the next test. Finally, bootstrap intervals for the source shares contained the PMF share in only
+\CoverReno--\CoverSiouxFalls\% of cases, confirming on real data the under-coverage found in
+Section~\ref{sec:coverage}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{../figures/epa_validation.pdf}
+\caption{Agreement with filter-based PMF at four US sites: Pearson correlation between
+weather-adjusted daily contributions from each estimator and the matched PMF factor (six-factor
+solutions). Missing bars: coefficient set to zero, correlation undefined.}\label{fig:epa}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\small
+\caption{Correlation with the matched PMF factor (weather-adjusted daily contributions, 2016--2019).
+The last column is blocked DML on the held-out final 20\% of each record. Bold: best estimator in the row.
+Means over sites skip undefined entries, so the DML dust mean is over three sites (regression on the
+same three: 0.45).}\label{tab:epa}
+\input{../generated/table_epa.tex}
+\end{table*}
+
+\textit{Measurement error.} Applying the errors-in-variables second stage with an assumed
+hourly instrument noise of 10\% of each tracer's mean (dust combining the PM$_{10}$ and
+PM$_{2.5}$ errors) gives attenuation factors $\hat\lambda_k\ge\EivLambdaUSMin$ at the US sites,
+so the corrected coefficients differ from the raw ones by at most \EivUSMaxChange\% and the
+correlations above are unchanged. In Delhi the coarse-dust tracer is noisier relative to its
+residual variation ($\hat\lambda=\EivLambdaDelhiDust$) and its coefficient rises by
+\EivDelhiDustUp\% after correction.
+
+\textit{Sensitivity to the number of factors.} PMF solutions depend on the chosen number of
+factors. Re-running PMF with five and seven factors (Table~\ref{tab:pmfk}) moves the traffic
+correlations by up to 0.1 but changes none of the conclusions: traffic and dust agree modestly,
+burning weakly, industry not at all.
+
+\begin{table}[t]
+\centering\small
+\caption{Blocked-DML correlation with PMF for five, six and seven factors.}\label{tab:pmfk}
+\resizebox{\columnwidth}{!}{\input{../generated/table_pmf_k.tex}}
+\end{table}
+
+An earlier pilot at Fresno, California, against a reference built from literature source
+fractions, found no agreement; because that reference was not independent of the tracers it is
+superseded by this evaluation.
+
+%=====================================================================
+\section{Natural Experiments in Delhi}\label{sec:delhi}
+
+Where no filter chemistry exists, abrupt changes in known sources give a second kind of test.
+We built a city-mean hourly record from the \LockStations\ Delhi stations of the CPCB continuous
+monitoring network \cite{cpcbcaaqms} with the best coverage since 2018, using a public mirror of
+the CPCB archive for reproducibility \cite{kaggleindia}, and
+daily fire radiative power within 100~km from FIRMS, and fitted the same estimator on 1 January 2018 to 21 March 2020 (\LockTrainHours\ hours; nuisance
+$R^2$ for PM$_{2.5}$ \LockRtwoY). Results are in Table~\ref{tab:delhi}.
+
+\textit{COVID-19 lockdown.} India's national lockdown from 25 March 2020 stopped most road
+traffic and construction while power plants and some industry continued, and PM$_{2.5}$ in Delhi
+roughly halved \cite{mahato2020,sharma2020}. In our data, PM$_{2.5}$ during 25 March--30 April was
+\LockPmDrop\% below the same weeks of 2019, and NO$_2$, SO$_2$ and coarse mass fell by
+\LockTracerDropTraffic\%, \LockTracerDropIndustry\% and \LockTracerDropDust\%. Applying the
+pre-lockdown model, the weather-adjusted traffic contribution fell by \LockTraffic~$\mu$g\,m$^{-3}$,
+dust by \LockDust\ and industry by \LockIndustry. A placebo comparison of the same weeks in 2019
+against 2018, when nothing comparable happened, gives \PlaceboTraffic, \PlaceboDust\ and
+\PlaceboIndustry. The traffic change is therefore clearly distinguishable from year-to-year
+variation; the dust and industry changes are less so. The three changes together
+(\DecContrib~$\mu$g\,m$^{-3}$) exceed the observed fall in PM$_{2.5}$ (\LockPmChange). The
+accounting is exact: the observed change equals the change in weather-expected PM$_{2.5}$
+(\DecWeather), plus the tracer contributions, plus the change in the part the model leaves
+unexplained (\DecUnexpl). Weather therefore did not cause the gap; the unexplained component
+rose by \DecUnexpl~$\mu$g\,m$^{-3}$. Two readings fit this. Either PM$_{2.5}$ not represented by
+the tracers, such as secondary organic and inorganic aerosol from regional sources, fell less
+than the local tracers did, or the linear second stage overstates source effects at tracer levels
+that lie at the edge of the training range. The data cannot separate the two, so the lockdown
+result supports the direction and ranking of the effects (traffic and dust fall most) more than
+their size.
+
+\textit{Diwali.} Fireworks on Diwali night are a large, brief source that none of the tracers is
+designed for. Comparing Diwali night (18:00 to 06:00) in 2018 and 2019 with the same hours on
+fourteen surrounding nights, PM$_{2.5}$ was \DiwaliExcessLo--\DiwaliExcessHi~$\mu$g\,m$^{-3}$
+higher, in line with earlier monitoring \cite{parkhi2016,mandal2012}. The estimator correctly
+leaves this excess unexplained: the tracer contributions together sum to slightly below zero. The exception is SO$_2$, which fireworks emit; \DiwaliIndLo--\DiwaliIndHi\% of the
+excess was credited to industry. This is the cross-sensitivity listed among our limitations,
+seen on real data.
+
+\begin{table}[t]
+\centering\small
+\caption{Delhi natural experiments. Top: mean tracer levels ($\mu$g\,m$^{-3}$) and change in mean
+weather-adjusted contribution, lockdown (25 Mar--30 Apr 2020) against the same weeks of 2019, with
+a 2019-vs-2018 placebo. Bottom: share of the Diwali-night PM$_{2.5}$ excess attributed to each
+source and left unexplained.}\label{tab:delhi}
+\resizebox{\columnwidth}{!}{\input{../generated/table_delhi.tex}}
+\end{table}
+
+%=====================================================================
+\section{Implementation and Deployment}\label{sec:system}
+
+The estimator is implemented once (Python, LightGBM, SciPy) and every setting, from folds
+and embargo to tree depth and bootstrap length, is read from one configuration file.
+A test suite checks, among other things, that blocked DML recovers each $\beta_k$ within
+15\% on a fixed-seed simulation, that naive regression does not, that no training hour
+falls within the embargo of a test hour, and that shuffled cross-fitting appears only as a
+labelled baseline.
+
+The same code base powers a web service for Indian cities. Its air-quality readings use
+only official monitors of the Central Pollution Control Board (CPCB): the Indian AQI
+follows the national index definition \cite{cpcb2014}, averaged over a city's stations as
+in CPCB's daily bulletin, and the US AQI applies the US EPA's NowCast method and 2024
+breakpoints \cite{epa2024} to the same stations' hourly PM$_{2.5}$. Its source shares are
+produced by a transparent scoring rule, not by DML, and every response is labelled
+\texttt{proxy\_screening} with causal validity \texttt{not\_established}. We regard this
+separation as essential: a public tool should not present unvalidated causal claims.
+
+%=====================================================================
+\section{Discussion}
+
+The simulation and the real-data results reduce to the checklist below.
+
+\noindent\fbox{\begin{minipage}{0.94\columnwidth}\small
+\textbf{Practitioner checklist}
+\begin{enumerate}\setlength\itemsep{1pt}
+\item \emph{Tracers must not contain PM$_{2.5}$} (no ratios or differences that include it).
+\item \emph{At least six months of hourly data}; shorter records gave errors above 20\%.
+\item \emph{Check instrument noise against residual variation}: report the residual variance
+share and $\hat\lambda_k$ from (\ref{eq:atten}); distrust tracers with $\hat\lambda_k<0.8$.
+\item \emph{Prefer an independent coarse-mass channel} for dust; PM$_{10}-$PM$_{2.5}$ couples
+two instruments' errors.
+\item \emph{Use it for primary, locally emitted sources} (traffic, dust); \emph{not} for
+secondary sulphate or other aerosol formed upwind, and for burning only where the fires are local.
+\item \emph{Read intervals as precision, not accuracy}; expect a bias of a few percent.
+\item \emph{Use it for screening and for planning measurement campaigns}; it does not replace
+PMF where speciation exists and should not drive regulatory decisions alone.
+\end{enumerate}
+\end{minipage}}
+
+%=====================================================================
+\section{Limitations}
+
+First, the simulator is ours; although it was built so that confounding matters, real
+atmospheres include nonlinear chemistry, regional transport and secondary formation with
+lags of 12 to 48 hours that it does not represent. Second, the real-data evaluation covers four US sites and one
+Indian city; agreement with PMF is modest ($r$ of about 0.3--0.5) for traffic and dust and weak
+for burning, and PMF is itself a model. Fire detections within 100~km also miss smoke transported
+from farther away, notably crop-residue burning in Punjab and Haryana, which lies mostly beyond
+that radius from Delhi. Third, the industrial
+tracer fails for secondary sulphate, and the tracers are cross-sensitive (industry also emits NO$_2$, burning also emits CO),
+which can shift effects between sources. Diwali shows this directly. Fourth, hour-of-day controls absorb part of the
+genuine daily cycle of traffic emissions. Finally, unmeasured confounders such as economic
+activity cycles may remain; sensitivity analysis \cite{cinelli2020} can bound but not remove
+them.
+
+%=====================================================================
+\section{Conclusion}
+
+Double machine learning with blocked cross-fitting and non-endogenous tracers removes the
+meteorological confounding that makes simple regressions of PM$_{2.5}$ on source tracers
+misleading. The same analysis shows that this is not enough: residualisation amplifies
+tracer noise, short records are unreliable, and a bias of a few percent makes nominal 95\%
+intervals under-cover; refitting the bootstrap does not fix this. Against filter-based PMF at four US sites the
+estimator recovers traffic and dust contributions modestly but consistently better than
+regression, tracks burning only weakly, and fails for secondary sulphate; in Delhi it detects the lockdown's effect on
+traffic and does not invent a source for Diwali fireworks. Routine monitors can therefore stand in
+for filter chemistry only partly: as a screening tool for primary, locally emitted sources, with
+intervals widened, not as a replacement for speciation networks.
+
+\section*{Code and Data Availability}
+The code, configuration, tests and scripts that generate every table and figure are
+available from the authors and will be archived with a DOI on acceptance. Data come from
+public sources: US EPA AQS and the Chemical Speciation Network, ERA5 via Open-Meteo, NASA FIRMS
+and CPCB station data. PMF was run with EPA's ESAT toolkit.
+
+\section*{Acknowledgment}
+The authors thank the Department of Computer Science and Engineering, Koneru Lakshmaiah Education Foundation, Hyderabad, for its support.
+
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\titleformat{\section}{\normalfont\scshape\centering}{Appendix \thesection.}{0.5em}{}
+\section{Hyperparameters}\label{app:hp}
+\input{../generated/hyperparams.tex}
+
+\small
+\begin{thebibliography}{99}
+
+\bibitem{murray2020}
+C.~J.~L. Murray \emph{et al.}, ``Global burden of 87 risk factors in 204 countries and
+territories, 1990--2019: a systematic analysis for the Global Burden of Disease Study
+2019,'' \emph{The Lancet}, vol.~396, no.~10258, pp.~1223--1249, 2020.
+
+\bibitem{watson1990}
+J.~G. Watson \emph{et al.}, ``The USEPA/DRI chemical mass balance receptor model,
+CMB~7.0,'' \emph{Environmental Software}, vol.~5, no.~1, pp.~38--49, 1990.
+
+\bibitem{paatero1994}
+P.~Paatero and U.~Tapper, ``Positive matrix factorization: a non-negative factor model
+with optimal utilization of error estimates of data values,'' \emph{Environmetrics},
+vol.~5, no.~2, pp.~111--126, 1994.
+
+\bibitem{norris2014}
+G.~Norris, R.~Duvall, S.~Brown, and S.~Bai, ``EPA Positive Matrix Factorization (PMF)~5.0
+fundamentals and user guide,'' US EPA, Rep. EPA/600/R-14/108, 2014.
+
+\bibitem{guttikunda2014}
+S.~K. Guttikunda, R.~Goel, and P.~Pant, ``Nature of air pollution, emission sources, and
+management in the Indian cities,'' \emph{Atmospheric Environment}, vol.~95,
+pp.~501--510, 2014.
+
+\bibitem{iitk2016}
+IIT Kanpur, ``Comprehensive study on air pollution and green house gases (GHGs) in Delhi,''
+Report submitted to the Government of NCT of Delhi, 2016.
+
+\bibitem{teri2018}
+TERI and ARAI, ``Source apportionment of PM$_{2.5}$ \& PM$_{10}$ of Delhi NCR for
+identification of major sources,'' Report, 2018.
+
+\bibitem{karagulian2015}
+F.~Karagulian \emph{et al.}, ``Contributions to cities' ambient particulate matter (PM):
+a systematic review of local source contributions at global level,'' \emph{Atmospheric
+Environment}, vol.~120, pp.~475--483, 2015.
+
+\bibitem{pearl2009}
+J.~Pearl, \emph{Causality: Models, Reasoning, and Inference}, 2nd~ed. Cambridge, UK:
+Cambridge University Press, 2009.
+
+\bibitem{chernozhukov2018}
+V.~Chernozhukov, D.~Chetverikov, M.~Demirer, E.~Duflo, C.~Hansen, W.~Newey, and J.~Robins,
+``Double/debiased machine learning for treatment and structural parameters,''
+\emph{The Econometrics Journal}, vol.~21, no.~1, pp.~C1--C68, 2018.
+
+\bibitem{chow2002}
+J.~C. Chow and J.~G. Watson, ``Review of PM$_{2.5}$ and PM$_{10}$ apportionment for fossil
+fuel combustion and other sources by the chemical mass balance receptor model,''
+\emph{Energy \& Fuels}, vol.~16, no.~2, pp.~222--260, 2002.
+
+\bibitem{hopke2016}
+P.~K. Hopke, ``Review of receptor modeling methods for source apportionment,''
+\emph{Journal of the Air \& Waste Management Association}, vol.~66, no.~3,
+pp.~237--259, 2016.
+
+\bibitem{viana2008}
+M.~Viana \emph{et al.}, ``Source apportionment of particulate matter in Europe: a review of
+methods and results,'' \emph{Journal of Aerosol Science}, vol.~39, no.~10, pp.~827--849,
+2008.
+
+\bibitem{belis2013}
+C.~A. Belis, F.~Karagulian, B.~R. Larsen, and P.~K. Hopke, ``Critical review and
+meta-analysis of ambient particulate matter source apportionment using receptor models in
+Europe,'' \emph{Atmospheric Environment}, vol.~69, pp.~94--108, 2013.
+
+\bibitem{schauer2000}
+J.~J. Schauer and G.~R. Cass, ``Source apportionment of wintertime gas-phase and
+particle-phase air pollutants using organic compounds as tracers,'' \emph{Environmental
+Science \& Technology}, vol.~34, no.~9, pp.~1821--1832, 2000.
+
+\bibitem{chen2007}
+L.-W.~A. Chen, J.~G. Watson, J.~C. Chow, and K.~L. Magliano, ``Quantifying PM$_{2.5}$
+source contributions for the San Joaquin Valley with multivariate receptor models,''
+\emph{Environmental Science \& Technology}, vol.~41, no.~12, pp.~4317--4325, 2007.
+
+\bibitem{grange2018}
+S.~K. Grange, D.~C. Carslaw, A.~C. Lewis, E.~Boleti, and C.~Hueglin, ``Random forest
+meteorological normalisation models for Swiss PM$_{10}$ trend analysis,''
+\emph{Atmospheric Chemistry and Physics}, vol.~18, pp.~6223--6239, 2018.
+
+\bibitem{grange2019}
+S.~K. Grange and D.~C. Carslaw, ``Using meteorological normalisation to detect
+interventions in air quality time series,'' \emph{Science of the Total Environment},
+vol.~653, pp.~578--588, 2019.
+
+\bibitem{vu2019}
+T.~V. Vu, Z.~Shi, J.~Cheng, Q.~Zhang, K.~He, S.~Wang, and R.~M. Harrison, ``Assessing the
+impact of clean air action on air quality trends in Beijing using a machine learning
+technique,'' \emph{Atmospheric Chemistry and Physics}, vol.~19, pp.~11303--11314, 2019.
+
+\bibitem{sharma2020}
+S.~Sharma, M.~Zhang, Anshika, J.~Gao, H.~Zhang, and S.~H. Kota, ``Effect of restricted
+emissions during COVID-19 on air quality in India,'' \emph{Science of the Total
+Environment}, vol.~728, art.~138878, 2020.
+
+\bibitem{robinson1988}
+P.~M. Robinson, ``Root-$N$-consistent semiparametric regression,'' \emph{Econometrica},
+vol.~56, no.~4, pp.~931--954, 1988.
+
+\bibitem{lewis2021}
+G.~Lewis and V.~Syrgkanis, ``Double/debiased machine learning for dynamic treatment
+effects,'' in \emph{Advances in Neural Information Processing Systems}, vol.~34, 2021.
+
+\bibitem{bach2022}
+P.~Bach, V.~Chernozhukov, M.~S. Kurz, and M.~Spindler, ``DoubleML -- an object-oriented
+implementation of double machine learning in Python,'' \emph{Journal of Machine Learning
+Research}, vol.~23, no.~53, pp.~1--6, 2022.
+
+\bibitem{bergmeir2012}
+C.~Bergmeir and J.~M. Ben\'{i}tez, ``On the use of cross-validation for time series
+predictor evaluation,'' \emph{Information Sciences}, vol.~191, pp.~192--213, 2012.
+
+\bibitem{roberts2017}
+D.~R. Roberts \emph{et al.}, ``Cross-validation strategies for data with temporal, spatial,
+hierarchical, or phylogenetic structure,'' \emph{Ecography}, vol.~40, no.~8,
+pp.~913--929, 2017.
+
+\bibitem{kunsch1989}
+H.~R. K\"{u}nsch, ``The jackknife and the bootstrap for general stationary observations,''
+\emph{The Annals of Statistics}, vol.~17, no.~3, pp.~1217--1241, 1989.
+
+\bibitem{sharma2021dowhy}
+A.~Sharma and E.~Kiciman, ``DoWhy: an end-to-end library for causal inference,''
+arXiv:2011.04216, 2020.
+
+\bibitem{cinelli2020}
+C.~Cinelli and C.~Hazlett, ``Making sense of sensitivity: extending omitted variable bias,''
+\emph{Journal of the Royal Statistical Society: Series B}, vol.~82, no.~1, pp.~39--67, 2020.
+
+\bibitem{ke2017}
+G.~Ke \emph{et al.}, ``LightGBM: a highly efficient gradient boosting decision tree,'' in
+\emph{Advances in Neural Information Processing Systems}, vol.~30, 2017.
+
+\bibitem{frisch1933}
+R.~Frisch and F.~V. Waugh, ``Partial time regressions as compared with individual trends,''
+\emph{Econometrica}, vol.~1, no.~4, pp.~387--401, 1933.
+
+\bibitem{fuller1987}
+W.~A. Fuller, \emph{Measurement Error Models}. New York, NY, USA: Wiley, 1987.
+
+\bibitem{hersbach2020}
+H.~Hersbach \emph{et al.}, ``The ERA5 global reanalysis,'' \emph{Quarterly Journal of the
+Royal Meteorological Society}, vol.~146, no.~730, pp.~1999--2049, 2020.
+
+\bibitem{zippenfenig2023}
+P.~Zippenfenig, ``Open-Meteo.com Weather API,'' Zenodo, 2023,
+doi:10.5281/zenodo.7970649.
+
+\bibitem{cpcb2014}
+Central Pollution Control Board, ``National Air Quality Index,'' Control of Urban
+Pollution Series CUPS/82/2014-15, New Delhi, 2014.
+
+\bibitem{epa2024}
+US EPA, ``Technical assistance document for the reporting of daily air quality -- the Air
+Quality Index (AQI),'' Rep. EPA-454/B-24-002, May 2024.
+
+
+\bibitem{lundberg2017}
+S.~M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in
+\emph{Advances in Neural Information Processing Systems 30}, 2017, pp.~4765--4774.
+
+\bibitem{epaairdata}
+US Environmental Protection Agency, ``Pre-generated data files,'' Air Quality System, AirData
+download service. [Online]. Available: \url{https://aqs.epa.gov/aqsweb/airdata/download_files.html}
+
+\bibitem{solomon2014}
+P.~A. Solomon \emph{et al.}, ``U.S. national PM$_{2.5}$ Chemical Speciation Monitoring
+Networks---CSN and IMPROVE: Description of networks,'' \emph{J. Air Waste Manage. Assoc.},
+vol.~64, no.~12, pp.~1410--1438, 2014.
+
+\bibitem{smith2024esat}
+D.~Smith, M.~Cyterski, J.~M. Johnston, K.~Wolfe, and R.~Parmar, ``ESAT: Environmental Source
+Apportionment Toolkit Python package,'' \emph{J. Open Source Softw.}, 2024,
+doi:10.21105/joss.07316.
+
+\bibitem{polissar1998}
+A.~V. Polissar, P.~K. Hopke, P.~Paatero, W.~C. Malm, and J.~F. Sisler, ``Atmospheric aerosol
+over Alaska: 2. Elemental composition and sources,'' \emph{J. Geophys. Res.}, vol.~103,
+no.~D15, pp.~19045--19057, 1998.
+
+\bibitem{csn2018}
+Air Quality Research Center, University of California, Davis, ``Chemical Speciation Network
+(CSN) annual quality report: Samples collected January 1, 2018 through December 31, 2018,''
+prepared for the US EPA, 2020.
+
+\bibitem{reff2007}
+A.~Reff, S.~I. Eberly, and P.~V. Bhave, ``Receptor modeling of ambient particulate matter data
+using positive matrix factorization: Review of existing methods,'' \emph{J. Air Waste Manage.
+Assoc.}, vol.~57, no.~2, pp.~146--154, 2007.
+
+\bibitem{kaggleindia}
+R.~Rao (Vopani), ``Air quality data in India (2015--2020),'' Kaggle dataset compiled from CPCB, 2020.
+[Online]. Available: \url{https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india}
+
+\bibitem{mahato2020}
+S.~Mahato, S.~Pal, and K.~G. Ghosh, ``Effect of lockdown amid COVID-19 pandemic on air quality
+of the megacity Delhi, India,'' \emph{Sci. Total Environ.}, vol.~730, art.~139086, 2020.
+
+\bibitem{parkhi2016}
+N.~Parkhi \emph{et al.}, ``Large inter annual variation in air quality during the annual
+festival `Diwali' in an Indian megacity,'' \emph{J. Environ. Sci.}, vol.~43, pp.~265--272, 2016.
+
+\bibitem{mandal2012}
+P.~Mandal, M.~Prakash, and J.~K. Bassin, ``Impact of Diwali celebrations on urban air and noise
+quality in Delhi City, India,'' \emph{Environ. Monit. Assess.}, vol.~184, no.~1, pp.~209--215, 2012.
+
+
+\bibitem{hagan2019}
+D.~H. Hagan \emph{et al.}, ``Inferring aerosol sources from low-cost air quality sensor
+measurements: A case study in Delhi, India,'' \emph{Environ. Sci. Technol. Lett.}, vol.~6,
+no.~8, pp.~467--472, 2019.
+
+\bibitem{zigler2014}
+C.~M. Zigler and F.~Dominici, ``Point: Clarifying policy evidence with potential-outcomes
+thinking---beyond exposure-response estimation in air pollution epidemiology,'' \emph{Am. J.
+Epidemiol.}, vol.~180, no.~12, pp.~1133--1140, 2014.
+
+\bibitem{carone2020}
+M.~Carone, F.~Dominici, and L.~Sheppard, ``In pursuit of evidence in air pollution
+epidemiology: The role of causally driven data science,'' \emph{Epidemiology}, vol.~31,
+no.~1, pp.~1--6, 2020.
+
+\bibitem{cpcbcaaqms}
+Central Pollution Control Board, Ministry of Environment, Forest and Climate Change,
+Government of India, ``Continuous ambient air quality monitoring (CAAQM) data,'' CPCB
+data portal. [Online]. Available: \url{https://app.cpcbccr.com/ccr/}
+
+
+\bibitem{schroeder2014}
+W.~Schroeder, P.~Oliva, L.~Giglio, and I.~A. Csiszar, ``The New VIIRS 375~m active fire
+detection data product: Algorithm description and initial assessment,'' \emph{Remote Sens.
+Environ.}, vol.~143, pp.~85--96, 2014.
+
+\bibitem{firms}
+NASA, ``Fire Information for Resource Management System (FIRMS),'' NASA Earth Science Data
+Systems. [Online]. Available: \url{https://firms.modaps.eosdis.nasa.gov}
+
+\end{thebibliography}
+\end{document}

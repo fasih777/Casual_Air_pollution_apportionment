@@ -22,10 +22,10 @@ def generate_policy_recommendation(weights, current_pm25, target_pm25=50.0):
     
     # Format names nicely
     names = {
-        'traffic_ratio': 'Vehicular Traffic',
-        'industry_ratio': 'Industrial Emissions',
-        'dust_ratio': 'Construction Dust',
-        'biomass_ratio': 'Biomass Burning'
+        'traffic_no2': 'Vehicular Traffic',
+        'industry_so2': 'Industrial Emissions',
+        'dust_coarse': 'Construction Dust',
+        'biomass_co_frp': 'Biomass Burning'
     }
     
     advisor_text = f"**AI Policy Advisor:**\n\n"

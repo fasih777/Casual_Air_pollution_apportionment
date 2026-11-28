@@ -1,0 +1,15 @@
+.panel {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-m);
+  padding: clamp(20px, 4vw, 36px);
+  margin: 24px 0;
+  max-width: 720px;
+}
+.title {
+  font-size: var(--fs-l);
+  font-variation-settings: "wdth" 108;
+}
+.msg {
+  margin-top: 8px;
+  color: var(--ink-2);
+}

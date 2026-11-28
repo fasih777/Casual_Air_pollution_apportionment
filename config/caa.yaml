@@ -1,0 +1,52 @@
+# Causal Air Apportionment: every estimator setting in one place.
+# The paper's Appendix B (DML hyperparameters) is generated from this file
+# (scripts/make_paper_tables.py), so code and paper cannot drift apart.
+
+seed: 42
+
+# Treatments (proxy-v2 tracers). None of them contains PM2.5.
+treatments:
+  traffic_no2: "NO2 (or NO2/(CO+eps) with traffic_tracer: ratio)"
+  industry_so2: "SO2"
+  dust_coarse: "max(0, PM10 - PM2.5), or an independent coarse channel"
+  biomass_co_frp: "CO * ln(1 + FRP), or ground K+"
+traffic_tracer: no2          # no2 | ratio
+epsilon: 1.0e-6              # stability guard where a ratio is kept
+
+# Confounders W (meteorology and time). Hour harmonics are added only for sub-daily data.
+confounders:
+  - temp          # 2 m temperature, deg C
+  - rh            # relative humidity, %
+  - pblh          # boundary-layer height, m
+  - u             # zonal wind, m/s
+  - v             # meridional wind, m/s
+  - ssrd          # surface solar radiation, W/m2
+  - log_prcp24    # log(1 + trailing 24 h precipitation, mm)
+  - hour_sin
+  - hour_cos
+  - weekend       # 1 on Saturday and Sunday
+
+nuisance:                    # stage 1: E[Y|W] and E[T_k|W]
+  model: lightgbm
+  n_estimators: 100
+  max_depth: 5
+  learning_rate: 0.1
+
+cross_fitting:
+  scheme: blocked            # blocked | random_kfold (random_kfold is a labelled baseline only)
+  n_folds: 5
+  block_days: 30
+  embargo_hours: 48
+  min_train_rows: 50
+
+second_stage:
+  method: nnls               # non-negative least squares on residuals
+
+bootstrap:
+  scheme: moving_block
+  block_days: 7
+  n_draws: 500
+
+validation:
+  holdout_fraction: 0.2
+  min_day_coverage: 0.75     # fraction of a day's hours needed to form a daily mean

@@ -1,0 +1,20 @@
+{
+  "description": "Monte Carlo study with known ground truth: one simulated year of hourly data (N = 8760), 20 replicates (seeds 0-19), true beta = (0.8, 1.5, 0.3, 1.0). Values are mean and standard deviation across replicates, from Table 3 of the CAA paper.",
+  "sources": ["traffic", "industry", "dust", "biomass"],
+  "true_beta": {"traffic": 0.8, "industry": 1.5, "dust": 0.3, "biomass": 1.0},
+  "coefficient_ratio": [
+    {"method": "Naive OLS (no weather adjustment)", "values": {"traffic": [1.01, 0.01], "industry": [1.00, 0.01], "dust": [1.22, 0.06], "biomass": [1.00, 0.01]}},
+    {"method": "DML, random K-fold", "values": {"traffic": [0.93, 0.05], "industry": [0.96, 0.02], "dust": [0.89, 0.17], "biomass": [0.97, 0.01]}},
+    {"method": "DML, blocked + embargo", "ours": true, "values": {"traffic": [0.95, 0.06], "industry": [0.96, 0.03], "dust": [0.85, 0.36], "biomass": [0.97, 0.01]}}
+  ],
+  "partial_effect_correlation": [
+    {"method": "Earlier ratio proxies", "values": {"traffic": [0.38, 0.03], "industry": [0.59, 0.05], "dust": null, "biomass": [0.67, 0.06]}},
+    {"method": "Naive OLS (no weather adjustment)", "values": {"traffic": [0.43, 0.01], "industry": [0.60, 0.06], "dust": [0.59, 0.02], "biomass": [0.75, 0.05]}},
+    {"method": "DML, random K-fold", "values": {"traffic": [0.95, 0.00], "industry": [0.96, 0.01], "dust": [0.95, 0.00], "biomass": [0.96, 0.02]}},
+    {"method": "DML, blocked + embargo", "ours": true, "values": {"traffic": [0.92, 0.01], "industry": [0.89, 0.02], "dust": [0.91, 0.01], "biomass": [0.88, 0.05]}}
+  ],
+  "notes": [
+    "The earlier ratio proxies drove the dust coefficient to zero in 100% of replicates, so their dust correlation is undefined.",
+    "Random K-fold scores slightly higher than blocked cross-fitting because it evaluates nuisance models in-sample in time; blocked fitting is the honest out-of-time setting."
+  ]
+}

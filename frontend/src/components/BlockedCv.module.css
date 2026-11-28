@@ -1,0 +1,55 @@
+.fig {
+  margin: 0;
+  overflow-x: auto;
+}
+.svg {
+  min-width: 480px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.train {
+  fill: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.eval {
+  fill: var(--ink);
+}
+.embargo {
+  fill: var(--src-dust);
+}
+.txt {
+  fill: var(--ink-2);
+  font-size: 11px;
+}
+.axis {
+  fill: var(--ink-3);
+  font-size: 10px;
+}
+.cap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 10px;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+.cap span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cap i {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.kTrain {
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.kEval {
+  background: var(--ink);
+}
+.kEmb {
+  background: var(--src-dust);
+}

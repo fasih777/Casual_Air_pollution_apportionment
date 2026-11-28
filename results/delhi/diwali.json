@@ -1,0 +1,50 @@
+{
+ "2018-11-07": {
+  "pm25_diwali": 484.5,
+  "pm25_control": 244.6,
+  "pm25_excess": 239.9,
+  "tracer_change": {
+   "traffic_no2": -6.04,
+   "industry_so2": 25.63,
+   "dust_coarse": -68.85,
+   "biomass_co_frp": 0.97
+  },
+  "contribution_change": {
+   "traffic_no2": -11.31,
+   "industry_so2": 16.28,
+   "dust_coarse": -25.29,
+   "biomass_co_frp": -19.0
+  },
+  "share_of_excess_attributed": {
+   "traffic_no2": -0.047,
+   "industry_so2": 0.068,
+   "dust_coarse": -0.105,
+   "biomass_co_frp": -0.079
+  },
+  "unexplained_share": 1.164
+ },
+ "2019-10-27": {
+  "pm25_diwali": 357.0,
+  "pm25_control": 219.0,
+  "pm25_excess": 138.0,
+  "tracer_change": {
+   "traffic_no2": -7.65,
+   "industry_so2": 17.14,
+   "dust_coarse": -38.03,
+   "biomass_co_frp": -0.28
+  },
+  "contribution_change": {
+   "traffic_no2": -5.29,
+   "industry_so2": 11.75,
+   "dust_coarse": -16.41,
+   "biomass_co_frp": -18.77
+  },
+  "share_of_excess_attributed": {
+   "traffic_no2": -0.038,
+   "industry_so2": 0.085,
+   "dust_coarse": -0.119,
+   "biomass_co_frp": -0.136
+  },
+  "unexplained_share": 1.208
+ }
+}

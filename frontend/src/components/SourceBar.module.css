@@ -1,0 +1,13 @@
+.bar {
+  display: flex;
+  width: 100%;
+  border-radius: 3px;
+  overflow: hidden;
+  gap: 2px;
+  background: var(--line);
+}
+.seg {
+  flex-basis: 0;
+  min-width: 2px;
+  transition: flex-grow 0.35s ease;
+}

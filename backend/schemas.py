@@ -14,6 +14,7 @@ class Location(BaseModel):
 
 class AirQuality(BaseModel):
     us_aqi: Optional[float] = None
+    india_aqi: Optional[float] = None
     units: dict[str, str] = Field(default_factory=dict)
     concentrations: dict[str, Optional[float]] = Field(default_factory=dict)
 
@@ -38,6 +39,13 @@ class SatelliteProof(BaseModel):
     reason: Optional[str] = None
 
 
+class DataStatus(BaseModel):
+    mode: str = Field(description="live or recorded")
+    reason: Optional[str] = None
+    recorded_label: Optional[str] = None
+    distance_km: Optional[float] = None
+
+
 class AirQualityResponse(BaseModel):
     location: Location
     observed_at: Optional[str] = None
@@ -45,6 +53,12 @@ class AirQualityResponse(BaseModel):
     air_quality: AirQuality
     attribution: Attribution
     satellite_proof: SatelliteProof
+    attribution_mode: str = "proxy_screening"
+    causal_validity: str = "not_established"
+    proxy_formula_version: str = "proxy-v1"
+    data_status: DataStatus = Field(default_factory=lambda: DataStatus(mode="live"))
+    station: Optional[dict] = None
+    model: Optional[dict] = None
 
 
 class HistoryPoint(BaseModel):
@@ -59,3 +73,4 @@ class HistoryResponse(BaseModel):
     days_returned: int
     source: str
     history: list[HistoryPoint]
+    data_status: DataStatus = Field(default_factory=lambda: DataStatus(mode="live"))

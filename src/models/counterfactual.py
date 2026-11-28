@@ -2,8 +2,8 @@
 counterfactual.py
 
 A policy simulator that uses trained linear-model coefficients (beta
-weights) over the chemical-signature ratio proxies -- see
-`src/features/chemical_ratios.py` -- to answer "what-if" questions such
+weights) over the proxy-v2 source tracers -- see
+`src/features/tracers.py` -- to answer "what-if" questions such
 as:
 
     "If we cut traffic proxy emissions by 30%, what would the new
@@ -14,15 +14,15 @@ Model assumption
 The simulator assumes a (possibly log-linear) additive model of the form
 
     PM2.5 = intercept
-            + beta_traffic  * traffic_ratio
-            + beta_industry * industry_ratio
-            + beta_dust     * dust_ratio
-            + beta_biomass  * biomass_ratio
+            + beta_traffic  * traffic_no2
+            + beta_industry * industry_so2
+            + beta_dust     * dust_coarse
+            + beta_biomass  * biomass_co_frp
             + [other covariates, held fixed]
 
 i.e. the coefficients come from a regression already fit elsewhere
-(OLS/Ridge/etc. via statsmodels or sklearn) on the ratio features
-produced by `chemical_ratios.compute_all_ratios`. This module does not
+(OLS/Ridge/etc. via statsmodels or sklearn) on the proxy-v2 tracer features
+produced by `tracers.build_design`. This module does not
 retrain that model -- it only *applies* trained weights to simulate
 interventions.
 
@@ -44,16 +44,16 @@ Usage
     weights = BetaWeights(
         intercept=8.2,
         coefficients={
-            "traffic_ratio": 0.42,
-            "industry_ratio": 0.35,
-            "dust_ratio": 0.20,
-            "biomass_ratio": 0.18,
+            "traffic_no2": 0.42,
+            "industry_so2": 0.35,
+            "dust_coarse": 0.20,
+            "biomass_co_frp": 0.18,
         },
     )
     sim = PolicySimulator(weights)
 
-    # df must already contain the ratio columns (see chemical_ratios.py)
-    result = sim.what_if(df, {"traffic_ratio": -0.30})
+    # df must already contain the tracer columns (see src/features/tracers.py)
+    result = sim.what_if(df, {"traffic_no2": -0.30})
     print(result[["PM2.5_baseline", "PM2.5_counterfactual", "pm25_delta"]])
 """
 
@@ -79,7 +79,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class BetaWeights:
     """
-    Trained linear-model weights over the chemical-ratio proxy features.
+    Trained linear-model weights over the proxy-v2 tracer features.
 
     Attributes
     ----------
@@ -87,7 +87,7 @@ class BetaWeights:
         Model intercept term.
     coefficients : dict[str, float]
         Mapping of feature column name -> fitted coefficient, e.g.
-        {"traffic_ratio": 0.42, "industry_ratio": 0.35, ...}.
+        {"traffic_no2": 0.42, "industry_so2": 0.35, ...}.
     target : str
         Name of the predicted/target column (default "PM2.5").
     """
@@ -108,10 +108,10 @@ class BetaWeights:
             {
                 "intercept": 8.2,
                 "coefficients": {
-                    "traffic_ratio": 0.42,
-                    "industry_ratio": 0.35,
-                    "dust_ratio": 0.20,
-                    "biomass_ratio": 0.18
+                    "traffic_no2": 0.42,
+                    "industry_so2": 0.35,
+                    "dust_coarse": 0.20,
+                    "biomass_co_frp": 0.18
                 },
                 "target": "PM2.5"
             }
@@ -170,7 +170,7 @@ class BetaWeights:
 class PolicySimulator:
     """
     Applies trained BetaWeights to simulate "what-if" policy interventions
-    on the chemical-ratio proxy features.
+    on the proxy-v2 tracer features.
     """
 
     def __init__(self, weights: BetaWeights):
@@ -207,8 +207,8 @@ class PolicySimulator:
     ) -> pd.DataFrame:
         """
         Return a copy of `df` with the named feature columns scaled by
-        (1 + pct_change). E.g. {"traffic_ratio": -0.30} multiplies
-        traffic_ratio by 0.70 everywhere.
+        (1 + pct_change). E.g. {"traffic_no2": -0.30} multiplies
+        traffic_no2 by 0.70 everywhere.
 
         Parameters
         ----------
@@ -261,7 +261,7 @@ class PolicySimulator:
 
         Example
         -------
-            sim.what_if(df, {"traffic_ratio": -0.30})
+            sim.what_if(df, {"traffic_no2": -0.30})
         """
         target = self.weights.target
 
@@ -330,10 +330,10 @@ if __name__ == "__main__":
     weights = BetaWeights(
         intercept=8.5,
         coefficients={
-            "traffic_ratio": 0.35,
-            "industry_ratio": 18.0,
-            "dust_ratio": 40.0,
-            "biomass_ratio": 60.0,
+            "traffic_no2": 0.35,
+            "industry_so2": 18.0,
+            "dust_coarse": 40.0,
+            "biomass_co_frp": 60.0,
         },
         target="PM2.5",
     )
@@ -343,10 +343,10 @@ if __name__ == "__main__":
     n = 5
     demo_df = pd.DataFrame(
         {
-            "traffic_ratio": rng.uniform(20, 100, n),
-            "industry_ratio": rng.uniform(0.1, 1.0, n),
-            "dust_ratio": rng.uniform(0.1, 0.6, n),
-            "biomass_ratio": rng.uniform(0.02, 0.15, n),
+            "traffic_no2": rng.uniform(20, 100, n),
+            "industry_so2": rng.uniform(0.1, 1.0, n),
+            "dust_coarse": rng.uniform(0.1, 0.6, n),
+            "biomass_co_frp": rng.uniform(0.02, 0.15, n),
         }
     )
 
@@ -354,11 +354,11 @@ if __name__ == "__main__":
     print(sim.predict(demo_df))
 
     print("\nWhat-if: cut traffic proxy by 30%")
-    print(sim.what_if(demo_df, {"traffic_ratio": -0.30}))
+    print(sim.what_if(demo_df, {"traffic_no2": -0.30}))
 
     print("\nWhat-if: cut traffic 30% AND industry 20%, scenario summary:")
     print(
         sim.scenario_summary(
-            demo_df, {"traffic_ratio": -0.30, "industry_ratio": -0.20}
+            demo_df, {"traffic_no2": -0.30, "industry_so2": -0.20}
         )
     )

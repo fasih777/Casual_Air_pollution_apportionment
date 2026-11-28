@@ -1,0 +1,118 @@
+{
+ "stations": [
+  "DL003",
+  "DL036",
+  "DL010",
+  "DL015",
+  "DL026",
+  "DL018",
+  "DL038",
+  "DL020"
+ ],
+ "train_hours": 18637,
+ "beta": {
+  "traffic_no2": 0.4079892402022402,
+  "industry_so2": 0.8681942203945755,
+  "dust_coarse": 0.27561439160114004,
+  "biomass_co_frp": 5.259628402981423
+ },
+ "diagnostics": {
+  "cv": "blocked",
+  "n_rows": 18637,
+  "nuisance_r2_y": 0.4862683095721818,
+  "nuisance_r2_t": {
+   "traffic_no2": 0.5597380689505556,
+   "industry_so2": 0.23472840969201914,
+   "dust_coarse": 0.4361130754505753,
+   "biomass_co_frp": 0.4758391967993606
+  },
+  "residual_treatment_variance_share": {
+   "traffic_no2": 0.4402619310494444,
+   "industry_so2": 0.7652715903079809,
+   "dust_coarse": 0.5638869245494247,
+   "biomass_co_frp": 0.5241608032006394
+  },
+  "residual_treatment_corr": {
+   "traffic_no2~industry_so2": -0.10277981311472596,
+   "traffic_no2~dust_coarse": 0.21357799963323815,
+   "traffic_no2~biomass_co_frp": 0.23948009339227824,
+   "industry_so2~dust_coarse": -0.028155479298428824,
+   "industry_so2~biomass_co_frp": 0.11543518080456243,
+   "dust_coarse~biomass_co_frp": 0.24816260065164672
+  }
+ },
+ "observed_mean": {
+  "lockdown": {
+   "pm25": 45.15,
+   "traffic_no2": 24.19,
+   "industry_so2": 13.23,
+   "dust_coarse": 50.5,
+   "biomass_co_frp": 1.99
+  },
+  "same_weeks_2019": {
+   "pm25": 86.64,
+   "traffic_no2": 53.84,
+   "industry_so2": 22.97,
+   "dust_coarse": 155.74,
+   "biomass_co_frp": 4.15
+  }
+ },
+ "weather_adjusted_contribution_ugm3": {
+  "lockdown": {
+   "traffic_no2": -11.01,
+   "industry_so2": -3.66,
+   "dust_coarse": -29.02,
+   "biomass_co_frp": -14.71
+  },
+  "same_weeks_2019": {
+   "traffic_no2": 0.12,
+   "industry_so2": 3.4,
+   "dust_coarse": -4.8,
+   "biomass_co_frp": -7.06
+  },
+  "change": {
+   "traffic_no2": -11.13,
+   "industry_so2": -7.06,
+   "dust_coarse": -24.22,
+   "biomass_co_frp": -7.66
+  }
+ },
+ "placebo_2019_minus_2018": {
+  "contribution_change": {
+   "traffic_no2": -1.18,
+   "industry_so2": 4.75,
+   "dust_coarse": -9.8,
+   "biomass_co_frp": -3.53
+  },
+  "observed_pm25_change": -14.51
+ },
+ "observed_pm25_change_lockdown": -41.49,
+ "decomposition": {
+  "lockdown": {
+   "observed": 45.1525130040755,
+   "weather_expected": 105.92603457002156,
+   "tracer_contributions": -58.40264490117025,
+   "unexplained": -2.370876664775802
+  },
+  "same_weeks_2019": {
+   "observed": 86.63872801372801,
+   "weather_expected": 103.9178907474649,
+   "tracer_contributions": -8.344349804699535,
+   "unexplained": -8.93481292903734
+  }
+ },
+ "windows": {
+  "train": [
+   "2018-01-01",
+   "2020-03-21"
+  ],
+  "lockdown": [
+   "2020-03-25",
+   "2020-04-30"
+  ],
+  "baseline": [
+   "2019-03-25",
+   "2019-04-30"
+  ]
+ }
+}

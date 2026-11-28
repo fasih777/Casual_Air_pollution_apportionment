@@ -33,16 +33,16 @@ API_BASE_URL = os.environ.get("DASHBOARD_API_BASE_URL", "http://127.0.0.1:8000")
 # Maps the human-readable source names returned by the attribution API to the
 # proxy column names that PolicySimulator/BetaWeights expect.
 SOURCE_MAPPING = {
-    "Vehicular Traffic": "traffic_ratio",
-    "Industrial Boilers/Factories": "industry_ratio",
-    "Construction/Road Dust": "dust_ratio",
-    "Biomass/Open Burning": "biomass_ratio",
+    "Vehicular Traffic": "traffic_no2",
+    "Industrial Boilers/Factories": "industry_so2",
+    "Construction/Road Dust": "dust_coarse",
+    "Biomass/Open Burning": "biomass_co_frp",
 }
 PROXY_DISPLAY_NAMES = {
-    "traffic_ratio": "Traffic",
-    "industry_ratio": "Industry",
-    "dust_ratio": "Construction Dust",
-    "biomass_ratio": "Biomass Burning",
+    "traffic_no2": "Traffic",
+    "industry_so2": "Industry",
+    "dust_coarse": "Construction Dust",
+    "biomass_co_frp": "Biomass Burning",
 }
 TARGET_COLUMN = "PM2.5"
 
@@ -180,10 +180,10 @@ if api_data is not None:
     weights = BetaWeights(intercept=0.0, coefficients=coefficients, target=TARGET_COLUMN)
     current_data = pd.DataFrame({
         TARGET_COLUMN: [pm25_total],
-        'traffic_ratio': [1.0],
-        'industry_ratio': [1.0],
-        'dust_ratio': [1.0],
-        'biomass_ratio': [1.0],
+        'traffic_no2': [1.0],
+        'industry_so2': [1.0],
+        'dust_coarse': [1.0],
+        'biomass_co_frp': [1.0],
     })
     sim = PolicySimulator(weights)
 else:
@@ -193,18 +193,18 @@ else:
     )
     current_data = pd.DataFrame({
         TARGET_COLUMN: [0.0],
-        'traffic_ratio': [0.0],
-        'industry_ratio': [0.0],
-        'dust_ratio': [0.0],
-        'biomass_ratio': [0.0]
+        'traffic_no2': [0.0],
+        'industry_so2': [0.0],
+        'dust_coarse': [0.0],
+        'biomass_co_frp': [0.0]
     })
     weights = BetaWeights(
         intercept=15.0,
         coefficients={
-            'traffic_ratio': 25.0,
-            'industry_ratio': 30.0,
-            'dust_ratio': 20.0,
-            'biomass_ratio': 15.0
+            'traffic_no2': 25.0,
+            'industry_so2': 30.0,
+            'dust_coarse': 20.0,
+            'biomass_co_frp': 15.0
         },
         target=TARGET_COLUMN
     )
@@ -277,9 +277,9 @@ with tab_attribution:
         dust_cut = st.slider("Construction Suppression (%)", 0, 100, 20) / 100.0
 
         interventions = {}
-        if traffic_cut > 0: interventions['traffic_ratio'] = -traffic_cut
-        if industry_cut > 0: interventions['industry_ratio'] = -industry_cut
-        if dust_cut > 0: interventions['dust_ratio'] = -dust_cut
+        if traffic_cut > 0: interventions['traffic_no2'] = -traffic_cut
+        if industry_cut > 0: interventions['industry_so2'] = -industry_cut
+        if dust_cut > 0: interventions['dust_coarse'] = -dust_cut
 
         summary = sim.scenario_summary(current_data, interventions) if api_data is not None else None
         if summary is None:

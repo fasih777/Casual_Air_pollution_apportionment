@@ -1,0 +1,119 @@
+.block {
+  padding: clamp(32px, 5vw, 56px) 0;
+  border-top: 1px solid var(--line);
+}
+.h3 {
+  font-size: var(--fs-l);
+  font-variation-settings: "wdth" 106;
+  margin-bottom: 8px;
+}
+.steps {
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 40px);
+  padding: 0;
+  margin: 8px 0 0;
+}
+.steps li {
+  counter-increment: step;
+  border-top: 2px solid var(--ink);
+  padding-top: 14px;
+}
+.steps li::before {
+  content: counter(step);
+  display: block;
+  font-size: var(--fs-2xl);
+  font-weight: 750;
+  font-variation-settings: "wdth" 125;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+.steps h3 {
+  font-size: var(--fs-m);
+  margin-bottom: 6px;
+}
+.steps p {
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+.cv {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  margin-top: 48px;
+}
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 56px;
+  margin: 0 0 28px;
+}
+.headline dd {
+  margin: 4px 0 0;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  font-variation-settings: "wdth" 115;
+}
+.headline div:first-child dd {
+  font-size: var(--fs-2xl);
+}
+.notes {
+  margin: 16px 0 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+  max-width: 80ch;
+}
+.small {
+  margin-top: 12px;
+  font-size: var(--fs-s);
+  color: var(--ink-2);
+  max-width: 80ch;
+}
+.findings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 48px);
+  margin-top: 36px;
+}
+.reasons {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 16px;
+}
+.reasons li {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 12px;
+  font-size: var(--fs-s);
+  color: var(--ink-2);
+}
+.reasons strong {
+  font-size: var(--fs-l);
+  font-variation-settings: "wdth" 118;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.srcCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.srcCell i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+@media (max-width: 880px) {
+  .steps,
+  .findings,
+  .cv {
+    grid-template-columns: 1fr;
+  }
+}

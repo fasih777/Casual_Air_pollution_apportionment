@@ -24,3 +24,29 @@ __pycache__/
 # Runtime model outputs
 data/processed/
 
+
+# Build output (rebuilt by start.bat / npm run build)
+frontend/.next/
+frontend/node_modules/
+*.pdf
+
+# Downloaded data: fetch it with the scripts, never commit it
+data/raw/
+data/fresno/
+data/study/
+data/live/
+
+
+# Keep the paper and its figures even though *.pdf is ignored above
+!paper/caa_paper.pdf
+!figures/*.pdf
+
+# Bulk downloads (rebuilt by backend/epa_bulk.py and backend/site_inputs.py)
+data/epa/*
+!data/epa/selection.json
+data/site_inputs/firms_raw/
+
+# Local working copies, not part of the project
+Claude outputs/
+CAA_paper_source/
+CAA_paper_source.zip

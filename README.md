@@ -1,131 +1,97 @@
-# Causal Air Apportionment
+# Causal Air Apportionment (CAA)
 
-![Python Version](https://img.shields.io/badge/python-3.8%2B-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
+Estimating how much of the PM2.5 at a monitor comes from traffic, industry, dust and
+biomass burning, using routine monitor data and **Double Machine Learning (DML)**
+instead of expensive laboratory filter chemistry. A live web app shows official
+air-quality readings for Indian cities alongside a transparent, clearly labelled
+source screening.
 
-A modern, causal-inference-driven approach to Micro-Locality Source Apportionment for Air Quality.
+## Status (honest)
 
-Traditional source apportionment relies on expensive chemical mass balance (CMB) or Positive Matrix Factorization (PMF) which requires physical filters and laboratory analysis. This project uses **Double Machine Learning (DML)** and **Causal Inference (DoWhy)** to dynamically apportion PM2.5 to its sources (Traffic, Industry, Dust, Biomass) using real-time proxy sensor data, while rigorously stripping out meteorological confounders.
+| Part | Status |
+|---|---|
+| Live air quality (CPCB, US EPA NowCast method) | Working, tested |
+| Live source attribution in the app | **Proxy screening only** (`attribution_mode: proxy_screening`), a deterministic scoring formula, not the causal model |
+| Causal DML estimator | Research code; one implementation in `src/models/double_ml_engine.py` |
+| Synthetic validation | Done (known ground truth, 20 seeds) |
+| Real-data validation | Fresno, CA against PMF: **no meaningful agreement yet** (mean r ≈ 0.06). The PMF reference used there is not independent; see `CAA_Plan_to_10_10` Phase 1 |
 
-## 🏗️ Project Architecture
+## How the estimator works
 
-```text
-causal-air-apportionment/
-├── data/
-│   ├── raw/                 # Raw API JSONs & CSVs
-│   └── processed/           # Cleaned, merged time-series tables
-├── notebooks/
-│   └── 02_causal_dag_identification.ipynb # DoWhy DAG Visualization
-├── src/
-│   ├── ingestion/
-│   │   ├── weather_fetcher.py      # Open-Meteo API (Confounders)
-│   │   ├── aqi_fetcher.py          # OpenAQ API (Pollutants)
-│   │   └── satellite_proxy.py      # NASA FIRMS API (Biomass Proxy)
-│   ├── features/
-│   │   ├── chemical_ratios.py      # Computes proxy ratios (e.g. NO2/CO)
-│   │   └── wind_vectoring.py       # Upwind U/V trigonometric projections
-│   ├── models/
-│   │   ├── causal_dag.py           # DAG structure definition (DoWhy)
-│   │   ├── double_ml_engine.py     # Stage-1 residualizer & Stage-2 estimator
-│   │   └── counterfactual.py       # What-if scenario policy simulator
-│   └── utils/
-│       └── metrics.py              # (Upcoming) Refutation tests
-├── app/
-│   ├── dashboard.py                # (Upcoming) Streamlit UI
-│   └── components/
-├── requirements.txt
-└── README.md
-```
+Partially linear model, cross-fitted:
 
-## 🚀 Key Features
+1. **Stage 1:** LightGBM predicts PM2.5 and each tracer from the confounders (weather and time),
+   out-of-fold, using **blocked temporal folds** (30-day blocks, 48 h embargo) so that hourly
+   serial correlation cannot leak between training and test data.
+2. **Stage 2:** non-negative least squares of the PM2.5 residual on the tracer residuals gives
+   one coefficient (β) per source.
 
-1. **Proxy-Based Attribution**: 
-   - **Traffic**: $\text{NO}_2/\text{CO}$
-   - **Industry**: $\text{SO}_2/\text{PM}_{2.5}$
-   - **Dust**: Coarse Fraction $(\text{PM}_{10} - \text{PM}_{2.5}) / \text{PM}_{10}$
-   - **Biomass**: $\text{K}/\text{PM}_{2.5}$ or $\text{OC}/\text{EC}$
-2. **Double Machine Learning**: Uses `LightGBM` in Stage 1 to regress out weather effects (temp, humidity, PBLH, wind vectors), followed by orthogonal linear estimation in Stage 2 to extract the unconfounded causal weights.
-3. **Policy Simulator**: Includes a robust Counterfactual Engine to run "What-If" scenarios (e.g., "If we enforce a 30% cut on traffic proxy emissions, what is the expected drop in PM2.5?").
+**Treatments (proxy-v2 tracers).** None contains PM2.5, so the outcome cannot move a treatment by construction.
 
-## ⚙️ Installation & Setup
+| Name | Tracer |
+|---|---|
+| `traffic_no2` | NO2 (or NO2/(CO+ε)) |
+| `industry_so2` | SO2 |
+| `dust_coarse` | max(0, PM10 − PM2.5), or an independent coarse channel |
+| `biomass_co_frp` | CO × ln(1 + FRP), where FRP is NASA FIRMS fire radiative power |
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/fasih777/Casual_Air_pollution_apportionment.git
-   cd Casual_Air_pollution_apportionment
-   ```
+The earlier ratio proxies (NO2/CO, SO2/PM2.5, coarse fraction, K/PM2.5) are kept **only as a
+labelled baseline** (`ratio_proxies_v1`), because three of them divide by PM2.5.
 
-2. **Install dependencies:**
-   Ensure you have Python 3.8+ installed, then run:
-   ```bash
-   pip install -r requirements.txt
-   ```
+**Confounders:** temperature, relative humidity, boundary-layer height, wind u and v, solar radiation,
+log(1 + 24 h precipitation), hour-of-day harmonics, and a weekend flag.
 
-## 🧠 Usage
+Every setting (folds, block length, embargo, LightGBM parameters, bootstrap) is in
+**`config/caa.yaml`**. The code reads it, and the paper's hyperparameter appendix is
+generated from it.
 
-**Live API backend:**
-
-```bash
-uvicorn backend.api:app --reload
-```
-
-Then request current global air quality and source attribution:
+## Repository layout
 
 ```text
-GET http://127.0.0.1:8000/api/v1/air-quality?latitude=28.6139&longitude=77.2090
-GET http://127.0.0.1:8000/api/v1/geocode?q=New%20Delhi
+config/caa.yaml                 every estimator setting
+src/models/double_ml_engine.py  the DML estimator: blocked/random splits, NNLS, bootstrap, diagnostics
+src/features/tracers.py         proxy-v2 tracers, confounder matrix, v1 ratio baseline
+src/models/counterfactual.py    what-if scenarios from fitted coefficients
+src/utils/metrics.py            DoWhy refutation tests
+run_real_validation.py          real-data protocol: 5 estimators vs a PMF reference
+prepare_fresno_data.py          builds the Fresno inputs
+backend/                        FastAPI: live CPCB data, maps, places search, research results
+frontend/                       Next.js web app
+tests/                          pytest suite, including the β-recovery regression test
+caapaper.tex                    research paper draft
 ```
 
-The backend uses Open-Meteo's free current Air Quality API and returns US AQI,
-PM/gas concentrations, deterministic source percentages summing to exactly
-100%, the dominant source, evidence, and a plain-language justification.
-NASA FIRMS is optional: set `NASA_FIRMS_MAP_KEY` in `.env` to add nearby active-
-fire evidence. If it is absent or unavailable, the API continues using the
-ground-level proxies without failing.
-
-**Run the two-container deployment:**
+## Reproduce
 
 ```bash
-docker compose up --build
+python -m venv .venv && .venv\Scripts\activate      # Windows (source .venv/bin/activate elsewhere)
+pip install -r requirements-dev.txt
+pytest                                               # includes: blocked DML recovers β within ±15%
+python run_real_validation.py --demo                 # pipeline smoke test on SIMULATED data
+python run_real_validation.py --hourly-csv site_hourly.csv --pmf-csv pmf_daily.csv \
+    --factor-map '{"traffic":["Gasoline","Diesel"],"industry":["Industrial"],"dust":["Soil"],"biomass":["Biomass"]}'
 ```
 
-The API is available at `http://localhost:8000`, the dashboard at
-`http://localhost:8501`, and readiness is checked at `/ready`. Set
-`OBSERVATION_DB_PATH` to a mounted persistent path for production; the default
-SQLite file is suitable for a single-instance deployment only.
+The demo numbers are a pipeline check, not results; never put them in the paper.
 
-**1. Generate Features:**
-```python
-import pandas as pd
-from src.features.chemical_ratios import compute_all_ratios
-from src.features.wind_vectoring import compute_wind_vectors
+## Run the web app (Windows)
 
-df = pd.read_csv("data.csv")
-df = compute_all_ratios(df)
-df = compute_wind_vectors(df)
-```
+1. Copy `.env.example` to `.env` and add the free keys: `OPENAQ_API_KEY`, `DATA_GOV_IN_KEY`,
+   `WAQI_TOKEN`, and optionally `NASA_FIRMS_MAP_KEY`.
+2. Double-click `start.bat`. It starts the API on port 8000 and the site on
+   http://localhost:3000, and rebuilds the site when the code has changed.
+   `start.bat offline` uses recorded data only, which is useful for a demo without internet.
 
-**2. Fit the Causal Model:**
-```python
-from src.models.double_ml_engine import CausalSourceApportionmentEngine
+Live readings use only official CPCB monitors. The Indian AQI is CPCB's National AQI (the city
+value is the average of station AQIs, as in CPCB's bulletin). The US AQI applies the US EPA's
+NowCast method to the same stations' hourly PM2.5.
 
-engine = CausalSourceApportionmentEngine()
-# Returns BetaWeights containing the true causal coefficients
-weights = engine.fit(df) 
-```
+## Data sources
 
-**3. Run Counterfactual Scenarios:**
-```python
-from src.models.counterfactual import PolicySimulator
+CPCB (via data.gov.in and OpenAQ), Open-Meteo (weather, ERA5 archive), NASA FIRMS (fires),
+WAQI (weather and forecast on the map), and EPA AQS/CSN for the US validation sites.
+Each provider's terms apply to its data. No data is committed; scripts download it.
 
-sim = PolicySimulator(weights)
-# Simulate a 30% reduction in traffic emissions and 20% in industry
-result = sim.scenario_summary(df, {"traffic_ratio": -0.30, "industry_ratio": -0.20})
-print(result)
-```
+## License
 
-## 🗺️ Roadmap
-- [x] **Week 1**: Data Ingestion & Causal DAG Design
-- [x] **Week 2**: Feature Engineering (Chemical Ratios & Wind Vectoring)
-- [x] **Week 3**: Causal Engine & Double ML Pipeline
-- [ ] **Week 4**: Refutation Tests (DoWhy) & Streamlit Interactive Dashboard
+MIT for the code.

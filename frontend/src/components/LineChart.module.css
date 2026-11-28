@@ -1,0 +1,66 @@
+.box {
+  position: relative;
+  width: 100%;
+}
+.box svg {
+  display: block;
+  overflow: visible;
+}
+.grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.tick {
+  fill: var(--ink-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.axisLabel {
+  fill: var(--ink-2);
+  font-size: 11px;
+  font-weight: 560;
+}
+.ref {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.refLabel {
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  font-size: 11px;
+  font-weight: 560;
+}
+.cross {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+.tip {
+  position: absolute;
+  top: 8px;
+  transform: translateX(-50%);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-pop);
+  border-radius: var(--radius-s);
+  padding: 8px 10px;
+  font-size: var(--fs-xs);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.tipTime {
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+.tipRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tipKey {
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+}

@@ -4,7 +4,7 @@ metrics.py
 Refutation ("stress-test") utilities for a fitted DoWhy causal model.
 
 DoWhy's estimated effect (e.g. how much PM2.5 changes per unit of a
-chemical-ratio proxy such as traffic_ratio) is only as trustworthy as its
+chemical-ratio proxy such as traffic_no2) is only as trustworthy as its
 robustness to sanity checks. This module wraps three of DoWhy's built-in
 refuters into a single, consistent interface with pass/fail heuristics:
 
@@ -34,8 +34,8 @@ Usage
     from dowhy import CausalModel
     from src.utils.metrics import run_refutation_suite
 
-    model = CausalModel(data=df, treatment="traffic_ratio", outcome="PM2.5",
-                         common_causes=["industry_ratio", "dust_ratio", "biomass_ratio"])
+    model = CausalModel(data=df, treatment="traffic_no2", outcome="PM2.5",
+                         common_causes=["industry_so2", "dust_coarse", "biomass_co_frp"])
     identified_estimand = model.identify_effect(proceed_when_unidentifiable=True)
     estimate = model.estimate_effect(identified_estimand, method_name="backdoor.linear_regression")
 
@@ -382,19 +382,19 @@ if __name__ == "__main__":
 
     rng = np.random.default_rng(0)
     n = 500
-    traffic_ratio = rng.uniform(10, 100, n)
-    industry_ratio = rng.uniform(0.1, 1.0, n)
-    pm25 = 10 + 0.3 * traffic_ratio + 15 * industry_ratio + rng.normal(0, 5, n)
+    traffic_no2 = rng.uniform(10, 100, n)
+    industry_so2 = rng.uniform(0.1, 1.0, n)
+    pm25 = 10 + 0.3 * traffic_no2 + 15 * industry_so2 + rng.normal(0, 5, n)
 
     df = pd.DataFrame(
-        {"traffic_ratio": traffic_ratio, "industry_ratio": industry_ratio, "PM2.5": pm25}
+        {"traffic_no2": traffic_no2, "industry_so2": industry_so2, "PM2.5": pm25}
     )
 
     causal_model = CausalModel(
         data=df,
-        treatment="traffic_ratio",
+        treatment="traffic_no2",
         outcome="PM2.5",
-        common_causes=["industry_ratio"],
+        common_causes=["industry_so2"],
     )
     identified = causal_model.identify_effect(proceed_when_unidentifiable=True)
     causal_estimate = causal_model.estimate_effect(

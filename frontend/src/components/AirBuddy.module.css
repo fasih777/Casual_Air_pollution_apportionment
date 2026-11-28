@@ -1,0 +1,35 @@
+.buddy {
+  width: 100%;
+  height: auto;
+  display: block;
+  animation: bob 3.6s ease-in-out infinite;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.18));
+}
+.buddy[data-mood="hazardous"],
+.buddy[data-mood="unhealthy"] {
+  animation-duration: 5s;
+}
+.smog circle {
+  opacity: 0.35;
+  animation: drift 7s ease-in-out infinite alternate;
+}
+.smog circle:nth-child(2n) {
+  animation-delay: -3s;
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-6px);
+  }
+  to {
+    transform: translateX(6px);
+  }
+}

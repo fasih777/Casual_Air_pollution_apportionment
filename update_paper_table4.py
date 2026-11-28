@@ -107,14 +107,16 @@ def build_table5(per):
 def patch_tex(tex_src, table4_tex, table5_tex, data_note):
     """Replace the \todo{TBD} table and insert Table 5 after it."""
 
-    # Replace tab:real table block
-    old_table4_pattern = re.compile(
-        r"\\begin\{table\}\[t\].*?\\label\{tab:real\}.*?\\end\{table\}",
-        re.DOTALL
-    )
-    if old_table4_pattern.search(tex_src):
-        tex_src = old_table4_pattern.sub(table4_tex, tex_src, count=1)
-        print("  [ok] Replaced tab:real table block")
+    # Replace tab:real table block safely without cross-table matching
+    label_marker = r"\label{tab:real}"
+    if label_marker in tex_src:
+        label_idx = tex_src.find(label_marker)
+        begin_idx = tex_src.rfind(r"\begin{table}", 0, label_idx)
+        end_idx = tex_src.find(r"\end{table}", label_idx)
+        if begin_idx != -1 and end_idx != -1:
+            end_idx += len(r"\end{table}")
+            tex_src = tex_src[:begin_idx] + table4_tex + tex_src[end_idx:]
+            print("  [ok] Replaced tab:real table block")
     else:
         print("  [warn] Could not find tab:real block; appending table4 before \\subsection{Live API}")
         tex_src = tex_src.replace(
@@ -140,17 +142,17 @@ def patch_tex(tex_src, table4_tex, table5_tex, data_note):
             r"(\\paragraph\{Reference\.\})(.*?)(\\paragraph\{Metrics\.\})",
             re.DOTALL
         )
-        replacement = (
-            r"\1 Daily factor contributions from PMF (EPA CSN with PMF~5.0 factor runs; "
-            r"EMEP supersites; published CPCB/receptor studies for Indian cities), mapped to "
-            r"traffic, industry, dust and biomass by their loadings "
+        ref_body = (
+            " Daily factor contributions from PMF (EPA CSN with PMF~5.0 factor runs; "
+            "EMEP supersites; published CPCB/receptor studies for Indian cities), mapped to "
+            "traffic, industry, dust and biomass by their loadings "
             r"(e.g., EC/OC/NO$_3^-$ for traffic; SO$_4^{2-}$ for industry; Ca/Si/Fe for dust; "
             r"K$^+$/levoglucosan for biomass). \emph{Fresno 2022--2023}: published annual source "
             r"fractions (Watson 2000; Chow et al.\ 2007) disaggregated to daily frequency using "
-            r"observed tracer seasonality (see note in Table~\ref{tab:real} caption). "
-            r"\3"
+            r"observed tracer seasonality (see note in Table~\ref{tab:real} caption)."
+            "\n\n"
         )
-        tex_src = old_para_pattern.sub(replacement, tex_src, count=1)
+        tex_src = old_para_pattern.sub(lambda m: m.group(1) + ref_body + m.group(3), tex_src, count=1)
 
     return tex_src
 

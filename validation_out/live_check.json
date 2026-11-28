@@ -1,0 +1,3555 @@
+{
+  "generated_at": "2026-11-18T13:23:40.654418+00:00",
+  "rows": [
+    {
+      "city": "New Delhi",
+      "latitude": 28.6139,
+      "longitude": 77.209,
+      "site": {
+        "station": "Talkatora Garden, Delhi - DPCC",
+        "provider": "cpcb",
+        "distance_km": 1.7,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 219,
+        "india_basis": "official CPCB index (24-hour average), 23 stations within 10 km",
+        "us_aqi": 156,
+        "pm2_5": 62.7,
+        "pm10": 114.2,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Talkatora Garden, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 1.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 261,
+            "pm2_5": 108.6,
+            "pm10": 191.3
+          },
+          {
+            "station": "Mandir Marg, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 2.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 183,
+            "pm2_5": 85.0,
+            "pm10": 135.6
+          },
+          {
+            "station": "IMD Lodhi Road, Delhi - IITM",
+            "provider": "cpcb",
+            "distance_km": 2.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 191,
+            "pm2_5": 69.8,
+            "pm10": 185.3
+          },
+          {
+            "station": "Mandir Marg, New Delhi - DPCC",
+            "provider": "openaq",
+            "distance_km": 2.6,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 53.0,
+            "pm10": 88.0
+          },
+          {
+            "station": "Major Dhyan Chand National Stadium, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 2.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 131,
+            "pm2_5": null,
+            "pm10": 146.2
+          },
+          {
+            "station": "Major Dhyan Chand National Stadium, Delhi - DPCC",
+            "provider": "openaq",
+            "distance_km": 2.8,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 50.0,
+            "pm10": 114.0
+          },
+          {
+            "station": "Lodhi Road, Delhi - IITM",
+            "provider": "cpcb",
+            "distance_km": 3.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 146,
+            "pm2_5": 62.8,
+            "pm10": 168.7
+          },
+          {
+            "station": "ITO, Delhi - CPCB",
+            "provider": "cpcb",
+            "distance_km": 3.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 301,
+            "pm2_5": 121.0,
+            "pm10": 224.4
+          },
+          {
+            "station": "ITO, New Delhi - CPCB",
+            "provider": "openaq",
+            "distance_km": 3.5,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 100.0,
+            "pm10": 162.0
+          },
+          {
+            "station": "Pusa, Delhi - IITM",
+            "provider": "cpcb",
+            "distance_km": 4.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 305,
+            "pm2_5": 126.2,
+            "pm10": 259.0
+          },
+          {
+            "station": "Pusa, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 4.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 159,
+            "pm2_5": 78.0,
+            "pm10": 161.2
+          },
+          {
+            "station": "Jawaharlal Nehru Stadium, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 4.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 175,
+            "pm2_5": 82.7,
+            "pm10": 144.6
+          },
+          {
+            "station": "Chandni Chowk, Delhi - IITM",
+            "provider": "cpcb",
+            "distance_km": 5.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 307,
+            "pm2_5": 128.8,
+            "pm10": 294.0
+          },
+          {
+            "station": "R K Puram, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 6.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 208,
+            "pm2_5": 93.1,
+            "pm10": 152.2
+          },
+          {
+            "station": "Commonwealth Sports Complex, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 6.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 289,
+            "pm2_5": 116.8,
+            "pm10": 286.0
+          },
+          {
+            "station": "Nehru Nagar, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 6.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 217,
+            "pm2_5": 95.7,
+            "pm10": 174.7
+          },
+          {
+            "station": "Sirifort, Delhi - CPCB",
+            "provider": "cpcb",
+            "distance_km": 7.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 302,
+            "pm2_5": 122.3,
+            "pm10": 265.0
+          },
+          {
+            "station": "Shadipur, Delhi - CPCB",
+            "provider": "cpcb",
+            "distance_km": 7.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 262,
+            "pm2_5": 108.9,
+            "pm10": 197.3
+          },
+          {
+            "station": "Patparganj, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 7.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 171,
+            "pm2_5": 81.5,
+            "pm10": 168.7
+          },
+          {
+            "station": "IIT Delhi, Delhi - IITM",
+            "provider": "cpcb",
+            "distance_km": 8.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 269,
+            "pm2_5": 99.2,
+            "pm10": 319.0
+          },
+          {
+            "station": "North Campus, DU, Delhi - IITM",
+            "provider": "cpcb",
+            "distance_km": 8.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 311,
+            "pm2_5": 134.0,
+            "pm10": 289.0
+          },
+          {
+            "station": "Cantonment Area, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 8.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 133,
+            "pm2_5": 41.7,
+            "pm10": 149.2
+          },
+          {
+            "station": "JNU, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 9.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 261,
+            "pm2_5": 108.6,
+            "pm10": 156.7
+          },
+          {
+            "station": "Ashok Vihar, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 9.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 244,
+            "pm2_5": 103.6,
+            "pm10": 216.9
+          },
+          {
+            "station": "Sri Aurobindo Marg, Delhi - DPCC",
+            "provider": "cpcb",
+            "distance_km": 9.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 164,
+            "pm2_5": 79.5,
+            "pm10": 182.3
+          },
+          {
+            "station": "CRRI Mathura Road, Delhi - IITM",
+            "provider": "cpcb",
+            "distance_km": 9.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 303,
+            "pm2_5": 123.6,
+            "pm10": 289.0
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Talkatora Garden, Delhi - DPCC",
+        "distance_km": 1.7,
+        "india_aqi": 261,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm10": 161,
+          "pm2_5": 261,
+          "nitrogen_dioxide": 28,
+          "carbon_monoxide": 34,
+          "ozone": 15,
+          "ammonia": 6,
+          "sulphur_dioxide": 4
+        }
+      },
+      "waqi": {
+        "station": "Mandir Marg, Delhi, Delhi, India",
+        "distance_km": 2.4,
+        "us_aqi": 151,
+        "observed_at": "2026-11-18T18:00:00+05:30",
+        "pm2_5": 55.5,
+        "pm10": 89.3
+      }
+    },
+    {
+      "city": "Mumbai",
+      "latitude": 19.076,
+      "longitude": 72.8777,
+      "site": {
+        "station": "Mumbai",
+        "provider": "openaq",
+        "distance_km": 0.6,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 142,
+        "india_basis": "official CPCB index (24-hour average), 12 stations within 10 km",
+        "us_aqi": 173,
+        "pm2_5": 87.4,
+        "pm10": 117.8,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Mumbai",
+            "provider": "openaq",
+            "distance_km": 0.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 94.0,
+            "pm10": null
+          },
+          {
+            "station": "Kurla, Mumbai - MPCB",
+            "provider": "cpcb",
+            "distance_km": 1.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 129,
+            "pm2_5": 69.2,
+            "pm10": null
+          },
+          {
+            "station": "Kurla, Mumbai - MPCB",
+            "provider": "openaq",
+            "distance_km": 1.6,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 59.0,
+            "pm10": null
+          },
+          {
+            "station": "Bandra Kurla Complex, Mumbai - MPCB",
+            "provider": "cpcb",
+            "distance_km": 2.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 149,
+            "pm2_5": 71.3,
+            "pm10": 173.2
+          },
+          {
+            "station": "Bandra Kurla Complex, Mumbai - MPCB",
+            "provider": "openaq",
+            "distance_km": 2.0,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 58.1,
+            "pm10": 117.8
+          },
+          {
+            "station": "Sion, Mumbai - MPCB",
+            "provider": "cpcb",
+            "distance_km": 3.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 86,
+            "pm2_5": null,
+            "pm10": 86.0
+          },
+          {
+            "station": "Kherwadi_Bandra East, Mumbai - MPCB",
+            "provider": "cpcb",
+            "distance_km": 3.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 145,
+            "pm2_5": 72.1,
+            "pm10": 167.2
+          },
+          {
+            "station": "Bandra Kurla Complex, Mumbai - IITM",
+            "provider": "cpcb",
+            "distance_km": 4.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 233,
+            "pm2_5": 100.4,
+            "pm10": 191.3
+          },
+          {
+            "station": "Chakala-Andheri East, Mumbai - IITM",
+            "provider": "cpcb",
+            "distance_km": 4.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 153,
+            "pm2_5": 76.2,
+            "pm10": 152.2
+          },
+          {
+            "station": "Ghatkopar, Mumbai - BMC",
+            "provider": "cpcb",
+            "distance_km": 4.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 119,
+            "pm2_5": 58.2,
+            "pm10": 128.1
+          },
+          {
+            "station": "Chembur, Mumbai - MPCB",
+            "provider": "cpcb",
+            "distance_km": 4.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 183,
+            "pm2_5": 85.0,
+            "pm10": 143.1
+          },
+          {
+            "station": "Shivaji Nagar, Mumbai - BMC",
+            "provider": "cpcb",
+            "distance_km": 5.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 137,
+            "pm2_5": 71.5,
+            "pm10": null
+          },
+          {
+            "station": "Deonar, Mumbai - IITM",
+            "provider": "cpcb",
+            "distance_km": 5.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 234,
+            "pm2_5": 100.7,
+            "pm10": 176.3
+          },
+          {
+            "station": "Powai, Mumbai - MPCB",
+            "provider": "cpcb",
+            "distance_km": 7.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 109,
+            "pm2_5": 43.4,
+            "pm10": 113.0
+          },
+          {
+            "station": "Sewri, Mumbai - BMC",
+            "provider": "cpcb",
+            "distance_km": 8.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 144,
+            "pm2_5": 73.6,
+            "pm10": 138.6
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Kurla, Mumbai - MPCB",
+        "distance_km": 1.6,
+        "india_aqi": 129,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "ammonia": 0,
+          "nitrogen_dioxide": 7,
+          "sulphur_dioxide": 39,
+          "pm2_5": 129,
+          "ozone": 29
+        }
+      },
+      "waqi": {
+        "station": "Kurla, Mumbai, India",
+        "distance_km": 1.6,
+        "us_aqi": 134,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 48.9,
+        "pm10": 95.4
+      }
+    },
+    {
+      "city": "Kolkata",
+      "latitude": 22.5726,
+      "longitude": 88.3639,
+      "site": {
+        "station": "Fort William, Kolkata - WBPCB",
+        "provider": "cpcb",
+        "distance_km": 2.8,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 109,
+        "india_basis": "official CPCB index (24-hour average), 12 stations within 10 km",
+        "us_aqi": 141,
+        "pm2_5": 51.6,
+        "pm10": 95.1,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Fort William, Kolkata - WBPCB",
+            "provider": "cpcb",
+            "distance_km": 2.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 114,
+            "pm2_5": 63.3,
+            "pm10": 120.6
+          },
+          {
+            "station": "Fort William, Kolkata - WBPCB",
+            "provider": "openaq",
+            "distance_km": 2.8,
+            "observed_at": "2026-11-18T11:45:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 52.4,
+            "pm10": 102.2
+          },
+          {
+            "station": "Victoria, Kolkata - WBPCB",
+            "provider": "cpcb",
+            "distance_km": 3.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 112,
+            "pm2_5": 64.2,
+            "pm10": 105.5
+          },
+          {
+            "station": "Victoria, Kolkata - WBPCB",
+            "provider": "openaq",
+            "distance_km": 3.9,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 51.9,
+            "pm10": 71.5
+          },
+          {
+            "station": "Ballygunge, Kolkata - WBPCB",
+            "provider": "cpcb",
+            "distance_km": 4.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 117,
+            "pm2_5": 63.1,
+            "pm10": 125.1
+          },
+          {
+            "station": "Ballygunge, Kolkata - WBPCB",
+            "provider": "openaq",
+            "distance_km": 4.0,
+            "observed_at": "2026-11-18T11:45:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 49.6,
+            "pm10": 105.5
+          },
+          {
+            "station": "Ghusuri, Howrah - WBPCB",
+            "provider": "cpcb",
+            "distance_km": 4.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 118,
+            "pm2_5": 61.9,
+            "pm10": 126.6
+          },
+          {
+            "station": "Bidhannagar, Kolkata - WBPCB",
+            "provider": "cpcb",
+            "distance_km": 4.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 108,
+            "pm2_5": 33.4,
+            "pm10": 111.5
+          },
+          {
+            "station": "Dasnagar, Howrah - WBPCB",
+            "provider": "cpcb",
+            "distance_km": 6.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 99,
+            "pm2_5": 59.4,
+            "pm10": 84.0
+          },
+          {
+            "station": "Rabindra Bharati University, Kolkata - WBPCB",
+            "provider": "cpcb",
+            "distance_km": 6.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 82,
+            "pm2_5": 41.1,
+            "pm10": 82.0
+          },
+          {
+            "station": "Belur Math, Howrah - WBPCB",
+            "provider": "cpcb",
+            "distance_km": 6.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 112,
+            "pm2_5": 64.2,
+            "pm10": 117.6
+          },
+          {
+            "station": "Rabindra Sarobar, Kolkata - WBPCB",
+            "provider": "cpcb",
+            "distance_km": 7.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 80,
+            "pm2_5": 45.8,
+            "pm10": 80.0
+          },
+          {
+            "station": "Botanical Garden, Howrah - WBPCB",
+            "provider": "cpcb",
+            "distance_km": 7.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 81,
+            "pm2_5": 48.8,
+            "pm10": 75.0
+          },
+          {
+            "station": "Jadavpur, Kolkata - WBPCB",
+            "provider": "cpcb",
+            "distance_km": 8.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 112,
+            "pm2_5": 63.1,
+            "pm10": 117.6
+          },
+          {
+            "station": "Padmapukur, Howrah - WBPCB",
+            "provider": "cpcb",
+            "distance_km": 8.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 116,
+            "pm2_5": 62.5,
+            "pm10": 123.6
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Fort William, Kolkata - WBPCB",
+        "distance_km": 2.8,
+        "india_aqi": 114,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm2_5": 109,
+          "sulphur_dioxide": 9,
+          "ammonia": 9,
+          "pm10": 114,
+          "carbon_monoxide": 22,
+          "nitrogen_dioxide": 23,
+          "ozone": 43
+        }
+      },
+      "waqi": {
+        "station": "Fort William, Kolkata, India",
+        "distance_km": 2.8,
+        "us_aqi": 141,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 51.7,
+        "pm10": 99.4
+      }
+    },
+    {
+      "city": "Chennai",
+      "latitude": 13.0827,
+      "longitude": 80.2707,
+      "site": {
+        "station": "Chennai",
+        "provider": "openaq",
+        "distance_km": 1.0,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 159,
+        "india_basis": "official CPCB index (24-hour average), 5 stations within 10 km",
+        "us_aqi": 160,
+        "pm2_5": 68.5,
+        "pm10": 103.4,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Chennai",
+            "provider": "openaq",
+            "distance_km": 1.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 69.0,
+            "pm10": null
+          },
+          {
+            "station": "Royapuram, Chennai - TNPCB",
+            "provider": "openaq",
+            "distance_km": 3.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 63.3,
+            "pm10": 88.6
+          },
+          {
+            "station": "Kodungaiyur, Chennai - TNPCB",
+            "provider": "cpcb",
+            "distance_km": 5.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 174,
+            "pm2_5": 82.4,
+            "pm10": 170.2
+          },
+          {
+            "station": "Kodungaiyur, Chennai - TNPCB",
+            "provider": "openaq",
+            "distance_km": 5.1,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 69.0,
+            "pm10": 141.0
+          },
+          {
+            "station": "Arumbakkam, Chennai - TNPCB",
+            "provider": "cpcb",
+            "distance_km": 6.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 171,
+            "pm2_5": 81.5,
+            "pm10": 179.3
+          },
+          {
+            "station": "Manali, Chennai - CPCB",
+            "provider": "cpcb",
+            "distance_km": 9.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 177,
+            "pm2_5": 83.3,
+            "pm10": 180.8
+          },
+          {
+            "station": "Velachery Res. Area, Chennai - CPCB",
+            "provider": "cpcb",
+            "distance_km": 9.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 92,
+            "pm2_5": 38.1,
+            "pm10": 77.0
+          },
+          {
+            "station": "Manali Village, Chennai - TNPCB",
+            "provider": "cpcb",
+            "distance_km": 9.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 132,
+            "pm2_5": 70.1,
+            "pm10": 119.1
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Kodungaiyur, Chennai - TNPCB",
+        "distance_km": 5.1,
+        "india_aqi": 174,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm10": 147,
+          "pm2_5": 174,
+          "ammonia": 2,
+          "nitrogen_dioxide": 14,
+          "carbon_monoxide": 53,
+          "ozone": 30,
+          "sulphur_dioxide": 6
+        }
+      },
+      "waqi": {
+        "station": "Royapuram, Chennai, Chennai, India",
+        "distance_km": 3.2,
+        "us_aqi": 157,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 67.1,
+        "pm10": 89.3
+      }
+    },
+    {
+      "city": "Bengaluru",
+      "latitude": 12.9716,
+      "longitude": 77.5946,
+      "site": {
+        "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+        "provider": "cpcb",
+        "distance_km": 3.7,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 110,
+        "india_basis": "official CPCB index (24-hour average), 7 stations within 10 km",
+        "us_aqi": 112,
+        "pm2_5": 40.0,
+        "pm10": 105.9,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+            "provider": "cpcb",
+            "distance_km": 3.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 110,
+            "pm2_5": 44.6,
+            "pm10": 114.5
+          },
+          {
+            "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+            "provider": "openaq",
+            "distance_km": 3.7,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 35.0,
+            "pm10": 97.0
+          },
+          {
+            "station": "Jayanagar 5th Block, Bengaluru - KSPCB",
+            "provider": "cpcb",
+            "distance_km": 5.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 130,
+            "pm2_5": 69.5,
+            "pm10": 123.6
+          },
+          {
+            "station": "Jayanagar 5th Block, Bengaluru - KSPCB",
+            "provider": "openaq",
+            "distance_km": 5.7,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 56.0,
+            "pm10": 127.0
+          },
+          {
+            "station": "Sanegurava Halli, Bengaluru - KSPCB",
+            "provider": "cpcb",
+            "distance_km": 6.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 59,
+            "pm2_5": null,
+            "pm10": 59.0
+          },
+          {
+            "station": "Bapuji Nagar, Bengaluru - KSPCB",
+            "provider": "cpcb",
+            "distance_km": 6.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 70,
+            "pm2_5": 42.2,
+            "pm10": null
+          },
+          {
+            "station": "Bapuji Nagar, Bengaluru - KSPCB",
+            "provider": "openaq",
+            "distance_km": 6.3,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 35.0,
+            "pm10": null
+          },
+          {
+            "station": "BTM Layout, Bengaluru - CPCB",
+            "provider": "cpcb",
+            "distance_km": 6.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 89,
+            "pm2_5": 41.1,
+            "pm10": 89.0
+          },
+          {
+            "station": "Hebbal, Bengaluru - KSPCB",
+            "provider": "cpcb",
+            "distance_km": 6.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 161,
+            "pm2_5": 54.7,
+            "pm10": 104.0
+          },
+          {
+            "station": "Silk Board, Bengaluru - KSPCB",
+            "provider": "cpcb",
+            "distance_km": 6.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 160,
+            "pm2_5": 66.6,
+            "pm10": 189.8
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Hombegowda Nagar, Bengaluru - KSPCB",
+        "distance_km": 3.7,
+        "india_aqi": 110,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "nitrogen_dioxide": 48,
+          "carbon_monoxide": 13,
+          "pm10": 110,
+          "pm2_5": 74,
+          "ammonia": 2,
+          "ozone": 107,
+          "sulphur_dioxide": 19
+        }
+      },
+      "waqi": {
+        "station": "City Railway Station, Bangalore, India",
+        "distance_km": 3.1,
+        "us_aqi": 111,
+        "observed_at": "2026-11-18T16:00:00+05:30",
+        "pm2_5": null,
+        "pm10": 175.2
+      }
+    },
+    {
+      "city": "Hyderabad",
+      "latitude": 17.385,
+      "longitude": 78.4867,
+      "site": {
+        "station": "New Malakpet, Hyderabad - TSPCB",
+        "provider": "cpcb",
+        "distance_km": 2.7,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 77,
+        "india_basis": "official CPCB index (24-hour average), 4 stations within 10 km",
+        "us_aqi": 133,
+        "pm2_5": 48.5,
+        "pm10": 93.6,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "New Malakpet, Hyderabad - TSPCB",
+            "provider": "cpcb",
+            "distance_km": 2.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 64,
+            "pm2_5": 34.6,
+            "pm10": 64.0
+          },
+          {
+            "station": "New Malakpet, Hyderabad - TSPCB",
+            "provider": "openaq",
+            "distance_km": 2.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 38.6,
+            "pm10": 68.7
+          },
+          {
+            "station": "Somajiguda, Hyderabad - TSPCB",
+            "provider": "cpcb",
+            "distance_km": 4.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 68,
+            "pm2_5": 27.0,
+            "pm10": 68.0
+          },
+          {
+            "station": "Somajiguda, Hyderabad - TSPCB",
+            "provider": "openaq",
+            "distance_km": 4.7,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 61.4,
+            "pm10": 116.5
+          },
+          {
+            "station": "Zoo Park, Hyderabad - TSPCB",
+            "provider": "cpcb",
+            "distance_km": 5.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 130,
+            "pm2_5": 65.4,
+            "pm10": 144.6
+          },
+          {
+            "station": "Zoo Park, Hyderabad - TSPCB",
+            "provider": "openaq",
+            "distance_km": 5.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 71.0,
+            "pm10": 163.0
+          },
+          {
+            "station": "Sanathnagar, Hyderabad - TSPCB",
+            "provider": "cpcb",
+            "distance_km": 9.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 108,
+            "pm2_5": 63.1,
+            "pm10": null
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "New Malakpet, Hyderabad - TSPCB",
+        "distance_km": 2.7,
+        "india_aqi": 64,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm2_5": 57,
+          "pm10": 64,
+          "nitrogen_dioxide": 15,
+          "carbon_monoxide": 35,
+          "ozone": 31,
+          "ammonia": 3,
+          "sulphur_dioxide": 10
+        }
+      },
+      "waqi": {
+        "station": "New Malakpet, Hyderabad, India",
+        "distance_km": 2.7,
+        "us_aqi": 105,
+        "observed_at": "2026-11-18T16:00:00+05:30",
+        "pm2_5": 37.1,
+        "pm10": 63.1
+      }
+    },
+    {
+      "city": "Ahmedabad",
+      "latitude": 23.0225,
+      "longitude": 72.5714,
+      "site": {
+        "station": "Raikhad, Ahmedabad - IITM",
+        "provider": "cpcb",
+        "distance_km": 0.8,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 116,
+        "india_basis": "official CPCB index (24-hour average), 8 stations within 10 km",
+        "us_aqi": 103,
+        "pm2_5": 36.5,
+        "pm10": 93.5,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Raikhad, Ahmedabad - IITM",
+            "provider": "cpcb",
+            "distance_km": 0.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 114,
+            "pm2_5": 41.1,
+            "pm10": 120.6
+          },
+          {
+            "station": "Raikhad, Ahmedabad - IITM",
+            "provider": "openaq",
+            "distance_km": 0.8,
+            "observed_at": "2026-11-18T11:45:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 34.3,
+            "pm10": 91.3
+          },
+          {
+            "station": "Maninagar, Ahmedabad - GPCB",
+            "provider": "cpcb",
+            "distance_km": 3.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 116,
+            "pm2_5": 65.4,
+            "pm10": 117.6
+          },
+          {
+            "station": "Maninagar, Ahmedabad - GPCB",
+            "provider": "openaq",
+            "distance_km": 3.0,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 64.3,
+            "pm10": 123.0
+          },
+          {
+            "station": "Gyaspur, Ahmedabad - IITM",
+            "provider": "cpcb",
+            "distance_km": 5.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 150,
+            "pm2_5": 63.9,
+            "pm10": 174.7
+          },
+          {
+            "station": "Gyaspur, Ahmedabad - IITM",
+            "provider": "openaq",
+            "distance_km": 5.4,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 45.9,
+            "pm10": 98.9
+          },
+          {
+            "station": "Rakhial, Ahmedabad - IITM",
+            "provider": "cpcb",
+            "distance_km": 5.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 134,
+            "pm2_5": null,
+            "pm10": 150.7
+          },
+          {
+            "station": "SAC ISRO Satellite, Ahmedabad - IITM",
+            "provider": "cpcb",
+            "distance_km": 5.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 110,
+            "pm2_5": 41.7,
+            "pm10": 114.5
+          },
+          {
+            "station": "SVPI Airport Hansol, Ahmedabad - IITM",
+            "provider": "cpcb",
+            "distance_km": 8.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 172,
+            "pm2_5": 48.8,
+            "pm10": 207.9
+          },
+          {
+            "station": "Phase-4 GIDC, Vatva - GPCB",
+            "provider": "cpcb",
+            "distance_km": 9.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 132,
+            "pm2_5": 64.8,
+            "pm10": 147.7
+          },
+          {
+            "station": "Chandkheda, Ahmedabad - IITM",
+            "provider": "cpcb",
+            "distance_km": 9.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 116,
+            "pm2_5": 44.0,
+            "pm10": 123.6
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Raikhad, Ahmedabad - IITM",
+        "distance_km": 0.8,
+        "india_aqi": 114,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "ozone": 31,
+          "nitrogen_dioxide": 106,
+          "pm2_5": 68,
+          "sulphur_dioxide": 14,
+          "ammonia": 34,
+          "pm10": 114,
+          "carbon_monoxide": 22
+        }
+      },
+      "waqi": {
+        "station": "Maninagar, Ahmedabad, India",
+        "distance_km": 3.0,
+        "us_aqi": 162,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 76.8,
+        "pm10": 125.7
+      }
+    },
+    {
+      "city": "Pune",
+      "latitude": 18.5204,
+      "longitude": 73.8567,
+      "site": {
+        "station": "Revenue Colony-Shivajinagar, Pune - IITM",
+        "provider": "cpcb",
+        "distance_km": 1.3,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 223,
+        "india_basis": "official CPCB index (24-hour average), 6 stations within 10 km",
+        "us_aqi": 162,
+        "pm2_5": 71.1,
+        "pm10": 240.6,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Revenue Colony-Shivajinagar, Pune - IITM",
+            "provider": "cpcb",
+            "distance_km": 1.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 239,
+            "pm2_5": 93.1,
+            "pm10": 289.0
+          },
+          {
+            "station": "Revenue Colony-Shivajinagar, Pune - IITM",
+            "provider": "openaq",
+            "distance_km": 1.3,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 72.6,
+            "pm10": 257.8
+          },
+          {
+            "station": "Savitribai Phule Pune University, Pune - MPCB",
+            "provider": "cpcb",
+            "distance_km": 4.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 144,
+            "pm2_5": 68.0,
+            "pm10": 165.7
+          },
+          {
+            "station": "Savitribai Phule Pune University, Pune - MPCB",
+            "provider": "openaq",
+            "distance_km": 4.3,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 50.2,
+            "pm10": 113.1
+          },
+          {
+            "station": "Panchawati_Pashan, Pune - IITM",
+            "provider": "cpcb",
+            "distance_km": 5.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 174,
+            "pm2_5": 82.4,
+            "pm10": 156.7
+          },
+          {
+            "station": "Panchawati_Pashan, Pune - IITM",
+            "provider": "openaq",
+            "distance_km": 5.7,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 80.0,
+            "pm10": 134.0
+          },
+          {
+            "station": "Dhankawadi, Pune - IITM",
+            "provider": "cpcb",
+            "distance_km": 6.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 178,
+            "pm2_5": 80.0,
+            "pm10": 216.9
+          },
+          {
+            "station": "Katraj Dairy, Pune - MPCB",
+            "provider": "cpcb",
+            "distance_km": 7.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 111,
+            "pm2_5": 60.0,
+            "pm10": 116.1
+          },
+          {
+            "station": "Mhada Colony, Pune - IITM",
+            "provider": "cpcb",
+            "distance_km": 9.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 194,
+            "pm2_5": 86.8,
+            "pm10": 241.0
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Revenue Colony-Shivajinagar, Pune - IITM",
+        "distance_km": 1.3,
+        "india_aqi": 239,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "sulphur_dioxide": 22,
+          "nitrogen_dioxide": 96,
+          "carbon_monoxide": 94,
+          "pm2_5": 208,
+          "pm10": 239,
+          "ozone": 48
+        }
+      },
+      "waqi": {
+        "station": "Khadakpada, Kalyan, India",
+        "distance_km": 110.9,
+        "us_aqi": 83,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 27.3,
+        "pm10": 83.3
+      }
+    },
+    {
+      "city": "Jaipur",
+      "latitude": 26.9124,
+      "longitude": 75.7873,
+      "site": {
+        "station": "Police Commissionerate, Jaipur - RSPCB",
+        "provider": "cpcb",
+        "distance_km": 1.3,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 108,
+        "india_basis": "official CPCB index (24-hour average), 5 stations within 10 km",
+        "us_aqi": 123,
+        "pm2_5": 44.6,
+        "pm10": 91.6,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Police Commissionerate, Jaipur - RSPCB",
+            "provider": "cpcb",
+            "distance_km": 1.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 107,
+            "pm2_5": null,
+            "pm10": 110.0
+          },
+          {
+            "station": "Police Commissionerate, Jaipur - RSPCB",
+            "provider": "openaq",
+            "distance_km": 1.3,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 44.6,
+            "pm10": 90.1
+          },
+          {
+            "station": "Adarsh Nagar, Jaipur - RSPCB",
+            "provider": "cpcb",
+            "distance_km": 5.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 102,
+            "pm2_5": null,
+            "pm10": 102.5
+          },
+          {
+            "station": "Adarsh Nagar, Jaipur - RSPCB",
+            "provider": "openaq",
+            "distance_km": 5.0,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 36.4,
+            "pm10": 92.1
+          },
+          {
+            "station": "Sector-2 Murlipura, Jaipur - RSPCB",
+            "provider": "cpcb",
+            "distance_km": 5.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 110,
+            "pm2_5": 61.9,
+            "pm10": 105.5
+          },
+          {
+            "station": "Sector-2 Murlipura, Jaipur - RSPCB",
+            "provider": "openaq",
+            "distance_km": 5.6,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 55.0,
+            "pm10": 119.0
+          },
+          {
+            "station": "Shastri Nagar, Jaipur - RSPCB",
+            "provider": "cpcb",
+            "distance_km": 7.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 102,
+            "pm2_5": null,
+            "pm10": 102.5
+          },
+          {
+            "station": "Mansarovar Sector-12, Jaipur - RSPCB",
+            "provider": "cpcb",
+            "distance_km": 7.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 152,
+            "pm2_5": 70.1,
+            "pm10": 150.7
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Police Commissionerate, Jaipur - RSPCB",
+        "distance_km": 1.3,
+        "india_aqi": 107,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "sulphur_dioxide": 30,
+          "ammonia": 10,
+          "ozone": 67,
+          "pm10": 107,
+          "carbon_monoxide": 59
+        }
+      },
+      "waqi": {
+        "station": "Police Commissionerate, Jaipur, India",
+        "distance_km": 1.3,
+        "us_aqi": 152,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 57.4,
+        "pm10": 79.2
+      }
+    },
+    {
+      "city": "Lucknow",
+      "latitude": 26.8467,
+      "longitude": 80.9462,
+      "site": {
+        "station": "Lalbagh, Lucknow - CPCB",
+        "provider": "cpcb",
+        "distance_km": 1.0,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 199,
+        "india_basis": "official CPCB index (24-hour average), 5 stations within 10 km",
+        "us_aqi": 158,
+        "pm2_5": 65.9,
+        "pm10": 119.8,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Lalbagh, Lucknow - CPCB",
+            "provider": "cpcb",
+            "distance_km": 1.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 206,
+            "pm2_5": 92.5,
+            "pm10": 176.3
+          },
+          {
+            "station": "Lalbagh, Lucknow - CPCB",
+            "provider": "openaq",
+            "distance_km": 1.0,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 66.2,
+            "pm10": 121.2
+          },
+          {
+            "station": "Central School, Lucknow - CPCB",
+            "provider": "openaq",
+            "distance_km": 4.2,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 68.9,
+            "pm10": 123.8
+          },
+          {
+            "station": "Talkatora District Industries Center, Lucknow - CPCB",
+            "provider": "openaq",
+            "distance_km": 5.6,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 52.0,
+            "pm10": 68.2
+          },
+          {
+            "station": "Gomti Nagar, Lucknow - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 6.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 97,
+            "pm2_5": null,
+            "pm10": 97.0
+          },
+          {
+            "station": "Kendriya Vidyalaya, Lucknow - CPCB",
+            "provider": "cpcb",
+            "distance_km": 6.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 146,
+            "pm2_5": null,
+            "pm10": 168.7
+          },
+          {
+            "station": "Kukrail Picnic Spot-1, Lucknow - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 7.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 75,
+            "pm2_5": 29.4,
+            "pm10": 75.0
+          },
+          {
+            "station": "B R Ambedkar University, Lucknow - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 9.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 112,
+            "pm2_5": 63.9,
+            "pm10": 117.6
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Lalbagh, Lucknow - CPCB",
+        "distance_km": 1.0,
+        "india_aqi": 206,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm2_5": 206,
+          "sulphur_dioxide": 6,
+          "carbon_monoxide": 62,
+          "pm10": 151,
+          "ammonia": 16,
+          "nitrogen_dioxide": 13,
+          "ozone": 82
+        }
+      },
+      "waqi": {
+        "station": "Lalbagh, West Lucknow, Lucknow, India",
+        "distance_km": 1.0,
+        "us_aqi": 82,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 26.8,
+        "pm10": 59.0
+      }
+    },
+    {
+      "city": "Kanpur",
+      "latitude": 26.4499,
+      "longitude": 80.3319,
+      "site": {
+        "station": "Nehru Nagar, Kanpur - UPPCB",
+        "provider": "cpcb",
+        "distance_km": 2.4,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 124,
+        "india_basis": "official CPCB index (24-hour average), nearest station",
+        "us_aqi": 109,
+        "pm2_5": 38.7,
+        "pm10": 70.9,
+        "pm_basis": "measured, latest hour, 2 stations",
+        "stations_used": [
+          {
+            "station": "Nehru Nagar, Kanpur - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 2.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 124,
+            "pm2_5": null,
+            "pm10": 135.6
+          },
+          {
+            "station": "Nehru Nagar, Kanpur - UPPCB",
+            "provider": "openaq",
+            "distance_km": 2.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 64.0,
+            "pm10": 95.0
+          },
+          {
+            "station": "FTI Kidwai Nagar, Kanpur - UPPCB",
+            "provider": "openaq",
+            "distance_km": 2.5,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 11.2,
+            "pm10": 44.7
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Nehru Nagar, Kanpur - UPPCB",
+        "distance_km": 2.4,
+        "india_aqi": 124,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "ozone": 17,
+          "pm10": 124,
+          "nitrogen_dioxide": 51,
+          "sulphur_dioxide": 8,
+          "carbon_monoxide": 64
+        }
+      },
+      "waqi": {
+        "station": "FTI Kidwai Nagar, Kanpur, India",
+        "distance_km": 2.5,
+        "us_aqi": 111,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 12.6,
+        "pm10": 175.2
+      }
+    },
+    {
+      "city": "Patna",
+      "latitude": 25.5941,
+      "longitude": 85.1376,
+      "site": {
+        "station": "IGSC Planetarium Complex, Patna - BSPCB",
+        "provider": "openaq",
+        "distance_km": 0.0,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 168,
+        "india_basis": "official CPCB index (24-hour average), 5 stations within 10 km",
+        "us_aqi": 152,
+        "pm2_5": 57.6,
+        "pm10": 106.3,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "IGSC Planetarium Complex, Patna - BSPCB",
+            "provider": "openaq",
+            "distance_km": 0.0,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 58.0,
+            "pm10": null
+          },
+          {
+            "station": "IGSC Planetarium Complex, Patna - BSPCB",
+            "provider": "cpcb",
+            "distance_km": 1.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 119,
+            "pm2_5": 66.3,
+            "pm10": null
+          },
+          {
+            "station": "Rajbansi Nagar, Patna - BSPCB",
+            "provider": "cpcb",
+            "distance_km": 2.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 250,
+            "pm2_5": 105.4,
+            "pm10": 192.8
+          },
+          {
+            "station": "Rajbansi Nagar, Patna - BSPCB",
+            "provider": "openaq",
+            "distance_km": 2.5,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 46.5,
+            "pm10": 95.6
+          },
+          {
+            "station": "Muradpur, Patna - BSPCB",
+            "provider": "cpcb",
+            "distance_km": 3.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 151,
+            "pm2_5": 74.5,
+            "pm10": 176.3
+          },
+          {
+            "station": "Muradpur, Patna - BSPCB",
+            "provider": "openaq",
+            "distance_km": 3.0,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 60.7,
+            "pm10": 121.7
+          },
+          {
+            "station": "Govt. High School Shikarpur, Patna - BSPCB",
+            "provider": "cpcb",
+            "distance_km": 9.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 297,
+            "pm2_5": 119.1,
+            "pm10": 288.0
+          },
+          {
+            "station": "DRM Office Danapur, Patna - BSPCB",
+            "provider": "cpcb",
+            "distance_km": 9.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 233,
+            "pm2_5": 100.4,
+            "pm10": 221.4
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "IGSC Planetarium Complex, Patna - BSPCB",
+        "distance_km": 1.9,
+        "india_aqi": 119,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "carbon_monoxide": 12,
+          "pm2_5": 119,
+          "nitrogen_dioxide": 4,
+          "sulphur_dioxide": 15,
+          "ozone": 45
+        }
+      },
+      "waqi": {
+        "station": "IGSC Planetarium Complex, Patna, India",
+        "distance_km": 1.9,
+        "us_aqi": 152,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 57.4,
+        "pm10": null
+      }
+    },
+    {
+      "city": "Chandigarh",
+      "latitude": 30.7333,
+      "longitude": 76.7794,
+      "site": {
+        "station": "Sector 22, Chandigarh - CPCC",
+        "provider": "cpcb",
+        "distance_km": 0.4,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 90,
+        "india_basis": "official CPCB index (24-hour average), 4 stations within 10 km",
+        "us_aqi": 92,
+        "pm2_5": 31.0,
+        "pm10": 67.1,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Sector 22, Chandigarh - CPCC",
+            "provider": "cpcb",
+            "distance_km": 0.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 91,
+            "pm2_5": 28.2,
+            "pm10": 68.0
+          },
+          {
+            "station": "Sector 22, Chandigarh - CPCC",
+            "provider": "openaq",
+            "distance_km": 0.4,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 31.0,
+            "pm10": 67.0
+          },
+          {
+            "station": "Sector-25, Chandigarh - CPCC",
+            "provider": "cpcb",
+            "distance_km": 2.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 80,
+            "pm2_5": 32.8,
+            "pm10": 80.0
+          },
+          {
+            "station": "Sector-25, Chandigarh - CPCC",
+            "provider": "openaq",
+            "distance_km": 2.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 34.6,
+            "pm10": 73.7
+          },
+          {
+            "station": "Sector-53, Chandigarh - CPCC",
+            "provider": "cpcb",
+            "distance_km": 4.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 56,
+            "pm2_5": 22.8,
+            "pm10": 56.0
+          },
+          {
+            "station": "Sector-53, Chandigarh - CPCC",
+            "provider": "openaq",
+            "distance_km": 4.2,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 22.0,
+            "pm10": 56.0
+          },
+          {
+            "station": "Sector-6, Panchkula - HSPCB ",
+            "provider": "cpcb",
+            "distance_km": 7.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 69,
+            "pm2_5": 41.7,
+            "pm10": null
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Sector 22, Chandigarh - CPCC",
+        "distance_km": 0.4,
+        "india_aqi": 91,
+        "dominant": "ozone",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm10": 68,
+          "sulphur_dioxide": 11,
+          "ozone": 91,
+          "ammonia": 19,
+          "carbon_monoxide": 42,
+          "pm2_5": 47,
+          "nitrogen_dioxide": 66
+        }
+      },
+      "waqi": {
+        "station": "Sector 22, Chandigarh, India",
+        "distance_km": 0.4,
+        "us_aqi": 85,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 28.3,
+        "pm10": 75.2
+      }
+    },
+    {
+      "city": "Bhopal",
+      "latitude": 23.2599,
+      "longitude": 77.4126,
+      "site": {
+        "station": "T T Nagar, Bhopal - MPPCB",
+        "provider": "cpcb",
+        "distance_km": 3.2,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 155,
+        "india_basis": "official CPCB index (24-hour average), 3 stations within 10 km",
+        "us_aqi": 113,
+        "pm2_5": 40.3,
+        "pm10": 133.1,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "T T Nagar, Bhopal - MPPCB",
+            "provider": "cpcb",
+            "distance_km": 3.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 161,
+            "pm2_5": 78.6,
+            "pm10": 177.8
+          },
+          {
+            "station": "Idgah Hills, Bhopal - MPPCB",
+            "provider": "cpcb",
+            "distance_km": 3.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 138,
+            "pm2_5": 61.3,
+            "pm10": 156.7
+          },
+          {
+            "station": "T T Nagar, Bhopal - MPPCB",
+            "provider": "openaq",
+            "distance_km": 3.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 49.0,
+            "pm10": 146.0
+          },
+          {
+            "station": "Idgah Hills, Bhopal - MPPCB",
+            "provider": "openaq",
+            "distance_km": 3.2,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 33.0,
+            "pm10": 126.0
+          },
+          {
+            "station": "Paryavaran Parisar, Bhopal - MPPCB",
+            "provider": "cpcb",
+            "distance_km": 5.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 187,
+            "pm2_5": 86.2,
+            "pm10": 203.3
+          },
+          {
+            "station": "Paryavaran Parisar, Bhopal - MPPCB",
+            "provider": "openaq",
+            "distance_km": 5.6,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 36.0,
+            "pm10": 115.0
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "T T Nagar, Bhopal - MPPCB",
+        "distance_km": 3.2,
+        "india_aqi": 161,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm2_5": 161,
+          "pm10": 152,
+          "ammonia": 6,
+          "sulphur_dioxide": 22,
+          "ozone": 119,
+          "nitrogen_dioxide": 36,
+          "carbon_monoxide": 41
+        }
+      },
+      "waqi": {
+        "station": "T T Nagar, Bhopal, India",
+        "distance_km": 3.2,
+        "us_aqi": 115,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 41.2,
+        "pm10": 139.9
+      }
+    },
+    {
+      "city": "Indore",
+      "latitude": 22.7196,
+      "longitude": 75.8577,
+      "site": {
+        "station": "Residency Area, Indore - IMC",
+        "provider": "cpcb",
+        "distance_km": 2.7,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 75,
+        "india_basis": "official CPCB index (24-hour average), 4 stations within 10 km",
+        "us_aqi": 88,
+        "pm2_5": 28.8,
+        "pm10": 48.5,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Residency Area, Indore - IMC",
+            "provider": "cpcb",
+            "distance_km": 2.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 62,
+            "pm2_5": 37.5,
+            "pm10": 55.0
+          },
+          {
+            "station": "Residency Area, Indore - IMC",
+            "provider": "openaq",
+            "distance_km": 2.7,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 25.4,
+            "pm10": 43.0
+          },
+          {
+            "station": "Regional Park, Indore - IMC",
+            "provider": "cpcb",
+            "distance_km": 4.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 73,
+            "pm2_5": 26.4,
+            "pm10": 73.0
+          },
+          {
+            "station": "Regional Park, Indore - MPPCB",
+            "provider": "openaq",
+            "distance_km": 4.6,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 19.4,
+            "pm10": 55.4
+          },
+          {
+            "station": "Maguda Nagar, Indore - IMC",
+            "provider": "cpcb",
+            "distance_km": 4.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 56,
+            "pm2_5": 33.4,
+            "pm10": 56.0
+          },
+          {
+            "station": "Airport Area, Indore - IMC",
+            "provider": "cpcb",
+            "distance_km": 5.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 149,
+            "pm2_5": 75.1,
+            "pm10": 82.0
+          },
+          {
+            "station": "Airport Area, Indore - IMC",
+            "provider": "openaq",
+            "distance_km": 5.2,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 53.7,
+            "pm10": 60.1
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Residency Area, Indore - IMC",
+        "distance_km": 2.7,
+        "india_aqi": 62,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "sulphur_dioxide": 5,
+          "pm2_5": 62,
+          "nitrogen_dioxide": 10,
+          "ammonia": 0,
+          "pm10": 55,
+          "carbon_monoxide": 24,
+          "ozone": 14
+        }
+      },
+      "waqi": {
+        "station": "Sector-2 Industrial Area, Pithampur, India",
+        "distance_km": 21.5,
+        "us_aqi": 140,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 51.3,
+        "pm10": 201.5
+      }
+    },
+    {
+      "city": "Nagpur",
+      "latitude": 21.1458,
+      "longitude": 79.0882,
+      "site": {
+        "station": "Mahal, Nagpur - MPCB",
+        "provider": "cpcb",
+        "distance_km": 2.0,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 178,
+        "india_basis": "official CPCB index (24-hour average), 4 stations within 10 km",
+        "us_aqi": 158,
+        "pm2_5": 65.5,
+        "pm10": 134.1,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Mahal, Nagpur - MPCB",
+            "provider": "cpcb",
+            "distance_km": 2.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 180,
+            "pm2_5": 84.1,
+            "pm10": 177.8
+          },
+          {
+            "station": "Mahal, Nagpur - MPCB",
+            "provider": "openaq",
+            "distance_km": 2.0,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 66.3,
+            "pm10": 140.6
+          },
+          {
+            "station": "Opp GPO Civil Lines, Nagpur - MPCB",
+            "provider": "cpcb",
+            "distance_km": 3.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 192,
+            "pm2_5": 87.7,
+            "pm10": 152.2
+          },
+          {
+            "station": "Opp GPO Civil Lines, Nagpur - MPCB",
+            "provider": "openaq",
+            "distance_km": 3.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 64.0,
+            "pm10": 129.2
+          },
+          {
+            "station": "Ram Nagar, Nagpur - MPCB",
+            "provider": "cpcb",
+            "distance_km": 4.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 198,
+            "pm2_5": 89.4,
+            "pm10": 144.6
+          },
+          {
+            "station": "Ram Nagar, Nagpur - MPCB",
+            "provider": "openaq",
+            "distance_km": 4.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 63.7,
+            "pm10": 111.9
+          },
+          {
+            "station": "Ambazari, Nagpur - MPCB",
+            "provider": "cpcb",
+            "distance_km": 4.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 118,
+            "pm2_5": null,
+            "pm10": 126.6
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Mahal, Nagpur - MPCB",
+        "distance_km": 2.0,
+        "india_aqi": 180,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm2_5": 180,
+          "sulphur_dioxide": 28,
+          "pm10": 152,
+          "carbon_monoxide": 64,
+          "ozone": 25,
+          "nitrogen_dioxide": 31,
+          "ammonia": 7
+        }
+      },
+      "waqi": {
+        "station": "Civil Lines, Nagpur, India",
+        "distance_km": 3.9,
+        "us_aqi": 169,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 90.4,
+        "pm10": 123.7
+      }
+    },
+    {
+      "city": "Visakhapatnam",
+      "latitude": 17.6868,
+      "longitude": 83.2185,
+      "site": {
+        "station": "GVM Corporation, Visakhapatnam - APPCB",
+        "provider": "cpcb",
+        "distance_km": 9.4,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 180,
+        "india_basis": "official CPCB index (24-hour average), nearest station",
+        "us_aqi": 163,
+        "pm2_5": 73.0,
+        "pm10": 179.0,
+        "pm_basis": "measured, latest hour, 1 station",
+        "stations_used": [
+          {
+            "station": "GVM Corporation, Visakhapatnam - APPCB",
+            "provider": "cpcb",
+            "distance_km": 9.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 180,
+            "pm2_5": 84.1,
+            "pm10": 182.3
+          },
+          {
+            "station": "GVM Corporation, Visakhapatnam - APPCB",
+            "provider": "openaq",
+            "distance_km": 10.3,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 73.0,
+            "pm10": 179.0
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "GVM Corporation, Visakhapatnam - APPCB",
+        "distance_km": 9.4,
+        "india_aqi": 180,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "ammonia": 4,
+          "sulphur_dioxide": 24,
+          "carbon_monoxide": 56,
+          "pm10": 155,
+          "pm2_5": 180,
+          "ozone": 107,
+          "nitrogen_dioxide": 42
+        }
+      },
+      "waqi": {
+        "station": "GVM Corporation, Visakhapatnam, India",
+        "distance_km": 9.4,
+        "us_aqi": 174,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 100.0,
+        "pm10": 213.6
+      }
+    },
+    {
+      "city": "Guwahati",
+      "latitude": 26.1445,
+      "longitude": 91.7362,
+      "site": {
+        "station": "Pan Bazaar, Guwahati - PCBA",
+        "provider": "cpcb",
+        "distance_km": 4.8,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 128,
+        "india_basis": "official CPCB index (24-hour average), 3 stations within 10 km",
+        "us_aqi": 96,
+        "pm2_5": 33.1,
+        "pm10": 54.9,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Pan Bazaar, Guwahati - PCBA",
+            "provider": "cpcb",
+            "distance_km": 4.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 98,
+            "pm2_5": 58.8,
+            "pm10": 90.0
+          },
+          {
+            "station": "Pan Bazaar, Guwahati - APCB",
+            "provider": "openaq",
+            "distance_km": 4.8,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 22.2,
+            "pm10": 39.7
+          },
+          {
+            "station": "Railway Colony, Guwahati - PCBA",
+            "provider": "cpcb",
+            "distance_km": 6.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 212,
+            "pm2_5": 94.2,
+            "pm10": 132.6
+          },
+          {
+            "station": "Railway Colony, Guwahati - APCB",
+            "provider": "openaq",
+            "distance_km": 6.1,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 62.0,
+            "pm10": 96.0
+          },
+          {
+            "station": "IITG, Guwahati - PCBA",
+            "provider": "cpcb",
+            "distance_km": 7.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 78,
+            "pm2_5": 22.2,
+            "pm10": 29.0
+          },
+          {
+            "station": "IITG, Guwahati - PCBA",
+            "provider": "openaq",
+            "distance_km": 7.4,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 16.5,
+            "pm10": 30.7
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Pan Bazaar, Guwahati - PCBA",
+        "distance_km": 4.8,
+        "india_aqi": 98,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "sulphur_dioxide": 57,
+          "ozone": 17,
+          "carbon_monoxide": 15,
+          "nitrogen_dioxide": 2,
+          "ammonia": 1,
+          "pm2_5": 98,
+          "pm10": 90
+        }
+      },
+      "waqi": {
+        "station": "Pan Bazaar, Guwahati, India",
+        "distance_km": 4.8,
+        "us_aqi": 178,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 107.8,
+        "pm10": 189.3
+      }
+    },
+    {
+      "city": "Bhubaneswar",
+      "latitude": 20.2961,
+      "longitude": 85.8245,
+      "site": {
+        "station": "Patia, Bhubaneswar - OSPCB",
+        "provider": "cpcb",
+        "distance_km": 5.7,
+        "observed_at": "2026-11-18T12:00:00+00:00",
+        "india_aqi": 106,
+        "india_basis": "official CPCB index (24-hour average), 2 stations within 10 km",
+        "us_aqi": 108,
+        "pm2_5": 38.5,
+        "pm10": 86.3,
+        "pm_basis": "measured, latest hour, 2 stations",
+        "stations_used": [
+          {
+            "station": "Patia, Bhubaneswar - OSPCB",
+            "provider": "cpcb",
+            "distance_km": 5.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 96,
+            "pm2_5": 44.6,
+            "pm10": 96.0
+          },
+          {
+            "station": "Patia, Bhubaneswar - OSPCB",
+            "provider": "openaq",
+            "distance_km": 5.7,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 29.0,
+            "pm10": 75.0
+          },
+          {
+            "station": "Lingraj Mandir, Bhubaneswar - OSPCB",
+            "provider": "cpcb",
+            "distance_km": 6.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 119,
+            "pm2_5": 66.3,
+            "pm10": 102.5
+          },
+          {
+            "station": "Lingraj Mandir, Bhubaneswar - OSPCB",
+            "provider": "openaq",
+            "distance_km": 6.3,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 50.0,
+            "pm10": 100.0
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Patia, Bhubaneswar - OSPCB",
+        "distance_km": 5.7,
+        "india_aqi": 96,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm2_5": 74,
+          "sulphur_dioxide": 7,
+          "pm10": 96,
+          "ammonia": 2,
+          "carbon_monoxide": 8,
+          "nitrogen_dioxide": 18,
+          "ozone": 82
+        }
+      },
+      "waqi": {
+        "station": "Talcher Coalfields, Talcher, India",
+        "distance_km": 98.5,
+        "us_aqi": 151,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 55.5,
+        "pm10": 85.3
+      }
+    },
+    {
+      "city": "Thiruvananthapuram",
+      "latitude": 8.5241,
+      "longitude": 76.9366,
+      "site": {
+        "station": "Plammoodu, Thiruvananthapuram - Kerala PCB",
+        "provider": "cpcb",
+        "distance_km": 1.3,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 57,
+        "india_basis": "official CPCB index (24-hour average), 2 stations within 10 km",
+        "us_aqi": 68,
+        "pm2_5": 18.3,
+        "pm10": 61.0,
+        "pm_basis": "measured, latest hour, 2 stations",
+        "stations_used": [
+          {
+            "station": "Plammoodu, Thiruvananthapuram - Kerala PCB",
+            "provider": "cpcb",
+            "distance_km": 1.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 56,
+            "pm2_5": 16.8,
+            "pm10": 56.0
+          },
+          {
+            "station": "Plammoodu, Thiruvananthapuram - Kerala PCB",
+            "provider": "openaq",
+            "distance_km": 1.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 18.0,
+            "pm10": 61.0
+          },
+          {
+            "station": "Kariavattom, Thiruvananthapuram - Kerala PCB",
+            "provider": "cpcb",
+            "distance_km": 7.1,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 89,
+            "pm2_5": 33.4,
+            "pm10": 89.0
+          },
+          {
+            "station": "Kariavattom, Thiruvananthapuram - Kerala PCB",
+            "provider": "openaq",
+            "distance_km": 7.1,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 27.4,
+            "pm10": 62.1
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Plammoodu, Thiruvananthapuram - Kerala PCB",
+        "distance_km": 1.3,
+        "india_aqi": 56,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "sulphur_dioxide": 17,
+          "nitrogen_dioxide": 4,
+          "carbon_monoxide": 24,
+          "pm2_5": 28,
+          "ozone": 15,
+          "pm10": 56,
+          "ammonia": 1
+        }
+      },
+      "waqi": {
+        "station": "Plammoodu, Thiruvananthapuram, India",
+        "distance_km": 1.3,
+        "us_aqi": 60,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 16.4,
+        "pm10": 54.0
+      }
+    },
+    {
+      "city": "Kochi",
+      "latitude": 9.9312,
+      "longitude": 76.2673,
+      "site": {
+        "station": "Udyogamandal, Eloor - Kerala PCB",
+        "provider": "cpcb",
+        "distance_km": 16.3,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 30,
+        "india_basis": "official CPCB index (24-hour average), nearest station",
+        "us_aqi": 67,
+        "pm2_5": 17.6,
+        "pm10": 30.3,
+        "pm_basis": "measured, latest hour, 1 station",
+        "stations_used": [
+          {
+            "station": "Udyogamandal, Eloor - Kerala PCB",
+            "provider": "cpcb",
+            "distance_km": 16.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 30,
+            "pm2_5": 17.4,
+            "pm10": 30.0
+          },
+          {
+            "station": "Udyogamandal, Eloor - Kerala PCB",
+            "provider": "openaq",
+            "distance_km": 16.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 17.6,
+            "pm10": 30.3
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Udyogamandal, Eloor - Kerala PCB",
+        "distance_km": 16.3,
+        "india_aqi": 30,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm2_5": 29,
+          "pm10": 30,
+          "nitrogen_dioxide": 5,
+          "sulphur_dioxide": 1,
+          "ammonia": 0,
+          "carbon_monoxide": 21,
+          "ozone": 18
+        }
+      },
+      "waqi": {
+        "station": "Udyogamandal, Eloor, India",
+        "distance_km": 16.3,
+        "us_aqi": 60,
+        "observed_at": "2026-11-18T14:00:00+05:30",
+        "pm2_5": 16.4,
+        "pm10": 30.2
+      }
+    },
+    {
+      "city": "Coimbatore",
+      "latitude": 11.0168,
+      "longitude": 76.9558,
+      "site": {
+        "station": "SIDCO Kurichi, Coimbatore, India",
+        "provider": "waqi",
+        "distance_km": 8.6,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "india_aqi": 64,
+        "india_basis": "calculated from the latest hourly values (no CPCB station nearby)",
+        "us_aqi": 109,
+        "pm2_5": 38.7,
+        "pm10": 51.8,
+        "pm_basis": "from the station's hourly US AQI (WAQI)",
+        "stations_used": [
+          {
+            "station": "SIDCO Kurichi, Coimbatore, India",
+            "provider": "waqi",
+            "distance_km": 8.6,
+            "observed_at": "2026-11-18T15:00:00+05:30",
+            "india_aqi": null,
+            "pm2_5": 38.7,
+            "pm10": 51.8
+          }
+        ]
+      },
+      "cpcb": {
+        "error": "no fresh CPCB station within 25 km"
+      },
+      "waqi": {
+        "station": "SIDCO Kurichi, Coimbatore, India",
+        "distance_km": 8.6,
+        "us_aqi": 109,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 38.7,
+        "pm10": 51.8
+      }
+    },
+    {
+      "city": "Amritsar",
+      "latitude": 31.634,
+      "longitude": 74.8723,
+      "site": {
+        "station": "Golden Temple, Amritsar - PPCB",
+        "provider": "cpcb",
+        "distance_km": 1.6,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 170,
+        "india_basis": "official CPCB index (24-hour average), nearest station",
+        "us_aqi": 164,
+        "pm2_5": 73.4,
+        "pm10": 176.2,
+        "pm_basis": "measured, latest hour, 1 station",
+        "stations_used": [
+          {
+            "station": "Golden Temple, Amritsar - PPCB",
+            "provider": "cpcb",
+            "distance_km": 1.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 170,
+            "pm2_5": 81.2,
+            "pm10": null
+          },
+          {
+            "station": "Golden Temple, Amritsar - PPCB",
+            "provider": "openaq",
+            "distance_km": 1.6,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 73.4,
+            "pm10": 176.2
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Golden Temple, Amritsar - PPCB",
+        "distance_km": 1.6,
+        "india_aqi": 170,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm2_5": 170,
+          "carbon_monoxide": 45,
+          "ozone": 47,
+          "ammonia": 3
+        }
+      },
+      "waqi": {
+        "station": "Golden Temple, Amritsar, India",
+        "distance_km": 1.6,
+        "us_aqi": 158,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 69.1,
+        "pm10": 167.1
+      }
+    },
+    {
+      "city": "Ludhiana",
+      "latitude": 30.901,
+      "longitude": 75.8573,
+      "site": {
+        "station": "Punjab Agricultural University, Ludhiana - PPCB",
+        "provider": "cpcb",
+        "distance_km": 4.7,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 124,
+        "india_basis": "official CPCB index (24-hour average), nearest station",
+        "us_aqi": 131,
+        "pm2_5": 47.6,
+        "pm10": 79.3,
+        "pm_basis": "measured, latest hour, 1 station",
+        "stations_used": [
+          {
+            "station": "Punjab Agricultural University, Ludhiana - PPCB",
+            "provider": "cpcb",
+            "distance_km": 4.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 124,
+            "pm2_5": null,
+            "pm10": 135.6
+          },
+          {
+            "station": "Punjab Agricultural University, Ludhiana - PPCB",
+            "provider": "openaq",
+            "distance_km": 4.7,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 47.6,
+            "pm10": 79.3
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Punjab Agricultural University, Ludhiana - PPCB",
+        "distance_km": 4.7,
+        "india_aqi": 124,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm10": 124,
+          "nitrogen_dioxide": 22,
+          "ammonia": 5,
+          "sulphur_dioxide": 20,
+          "ozone": 29
+        }
+      },
+      "waqi": {
+        "station": "Punjab Agricultural University, Ludhiana, India",
+        "distance_km": 4.7,
+        "us_aqi": 157,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 67.1,
+        "pm10": 111.6
+      }
+    },
+    {
+      "city": "Varanasi",
+      "latitude": 25.3176,
+      "longitude": 82.9739,
+      "site": {
+        "station": "Maldahiya, Varanasi - UPPCB",
+        "provider": "openaq",
+        "distance_km": 2.4,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 209,
+        "india_basis": "official CPCB index (24-hour average), 3 stations within 10 km",
+        "us_aqi": 129,
+        "pm2_5": 46.7,
+        "pm10": 91.5,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Maldahiya, Varanasi - UPPCB",
+            "provider": "openaq",
+            "distance_km": 2.4,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 37.1,
+            "pm10": 44.6
+          },
+          {
+            "station": "Bhelupur, Varanasi - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 2.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 222,
+            "pm2_5": 97.2,
+            "pm10": 268.0
+          },
+          {
+            "station": "Bhelupur, Varanasi - UPPCB",
+            "provider": "openaq",
+            "distance_km": 2.9,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 62.7,
+            "pm10": 156.8
+          },
+          {
+            "station": "IESD Banaras Hindu University, Varanasi - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 6.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 161,
+            "pm2_5": 71.0,
+            "pm10": 191.3
+          },
+          {
+            "station": "IESD Banaras Hindu University, Varanasi - UPPCB",
+            "provider": "openaq",
+            "distance_km": 6.5,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 36.6,
+            "pm10": 107.0
+          },
+          {
+            "station": "Ardhali Bazar, Varanasi - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 7.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 185,
+            "pm2_5": 85.6,
+            "pm10": 140.1
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Bhelupur, Varanasi - UPPCB",
+        "distance_km": 2.9,
+        "india_aqi": 222,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "sulphur_dioxide": 29,
+          "pm10": 218,
+          "pm2_5": 222,
+          "nitrogen_dioxide": 17,
+          "carbon_monoxide": 30,
+          "ozone": 15,
+          "ammonia": 1
+        }
+      },
+      "waqi": {
+        "station": "Maldahiya, Varanasi, India",
+        "distance_km": 2.4,
+        "us_aqi": 110,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 39.2,
+        "pm10": 50.8
+      }
+    },
+    {
+      "city": "Agra",
+      "latitude": 27.1767,
+      "longitude": 78.0081,
+      "site": {
+        "station": "Sanjay Palace, Agra - UPPCB",
+        "provider": "openaq",
+        "distance_km": 2.5,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 102,
+        "india_basis": "official CPCB index (24-hour average), 5 stations within 10 km",
+        "us_aqi": 152,
+        "pm2_5": 56.7,
+        "pm10": 135.2,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Sanjay Palace, Agra - UPPCB",
+            "provider": "openaq",
+            "distance_km": 2.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 72.0,
+            "pm10": 148.0
+          },
+          {
+            "station": "Shahjahan Garden, Agra - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 2.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 87,
+            "pm2_5": 52.3,
+            "pm10": null
+          },
+          {
+            "station": "Dharmapuri, Agra - UPPCB",
+            "provider": "openaq",
+            "distance_km": 2.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 42.3,
+            "pm10": 118.7
+          },
+          {
+            "station": "Sector-3B Avas Vikas Colony, Agra - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 4.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 130,
+            "pm2_5": null,
+            "pm10": 144.6
+          },
+          {
+            "station": "Sector-3B Avas Vikas Colony, Agra - UPPCB",
+            "provider": "openaq",
+            "distance_km": 4.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 39.1,
+            "pm10": 133.1
+          },
+          {
+            "station": "Manoharpur, Agra - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 6.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 115,
+            "pm2_5": 58.8,
+            "pm10": 122.1
+          },
+          {
+            "station": "Rohta, Agra - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 7.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 130,
+            "pm2_5": 38.1,
+            "pm10": 144.6
+          },
+          {
+            "station": "Shastripuram, Agra - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 9.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 96,
+            "pm2_5": null,
+            "pm10": 96.0
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Shahjahan Garden, Agra - UPPCB",
+        "distance_km": 2.9,
+        "india_aqi": 87,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm2_5": 87,
+          "ammonia": 1,
+          "carbon_monoxide": 49,
+          "sulphur_dioxide": 55
+        }
+      },
+      "waqi": {
+        "station": "Sanjay Palace, Agra, India",
+        "distance_km": 2.5,
+        "us_aqi": 122,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 44.0,
+        "pm10": 77.2
+      }
+    },
+    {
+      "city": "Gurugram",
+      "latitude": 28.4595,
+      "longitude": 77.0266,
+      "site": {
+        "station": "Vikas Sadan, Gurugram - HSPCB",
+        "provider": "cpcb",
+        "distance_km": 1.0,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 320,
+        "india_basis": "official CPCB index (24-hour average), 3 stations within 10 km",
+        "us_aqi": 182,
+        "pm2_5": 100.1,
+        "pm10": 173.3,
+        "pm_basis": "measured, latest hour, 2 stations",
+        "stations_used": [
+          {
+            "station": "Vikas Sadan, Gurugram - HSPCB",
+            "provider": "cpcb",
+            "distance_km": 1.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 323,
+            "pm2_5": 149.7,
+            "pm10": 250.0
+          },
+          {
+            "station": "Vikas Sadan, Gurugram - HSPCB",
+            "provider": "openaq",
+            "distance_km": 1.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 98.0,
+            "pm10": 170.0
+          },
+          {
+            "station": "Sector-51, Gurugram - HSPCB",
+            "provider": "cpcb",
+            "distance_km": 5.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 259,
+            "pm2_5": 108.0,
+            "pm10": 201.8
+          },
+          {
+            "station": "Sector-51, Gurugram - HSPCB",
+            "provider": "openaq",
+            "distance_km": 5.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 168.9,
+            "pm10": 281.5
+          },
+          {
+            "station": "Aya Nagar, Delhi - IITM",
+            "provider": "cpcb",
+            "distance_km": 8.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 245,
+            "pm2_5": 103.9,
+            "pm10": 206.4
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Vikas Sadan, Gurugram - HSPCB",
+        "distance_km": 1.0,
+        "india_aqi": 323,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "sulphur_dioxide": 20,
+          "carbon_monoxide": 23,
+          "nitrogen_dioxide": 16,
+          "ozone": 21,
+          "pm2_5": 323,
+          "pm10": 200
+        }
+      },
+      "waqi": {
+        "station": "Vikas Sadan Gurgaon, Gurgaon, India",
+        "distance_km": 1.0,
+        "us_aqi": 195,
+        "observed_at": "2026-11-18T11:00:00+05:30",
+        "pm2_5": 140.7,
+        "pm10": 195.4
+      }
+    },
+    {
+      "city": "Noida",
+      "latitude": 28.5355,
+      "longitude": 77.391,
+      "site": {
+        "station": "Sector-110, Noida-UPPCB",
+        "provider": "cpcb",
+        "distance_km": 1.4,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 270,
+        "india_basis": "official CPCB index (24-hour average), 8 stations within 10 km",
+        "us_aqi": 166,
+        "pm2_5": 76.2,
+        "pm10": 100.7,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Sector-110, Noida-UPPCB",
+            "provider": "cpcb",
+            "distance_km": 1.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 313,
+            "pm2_5": 136.6,
+            "pm10": 273.0
+          },
+          {
+            "station": "Sector-116, Noida - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 3.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 146,
+            "pm2_5": 74.2,
+            "pm10": 89.0
+          },
+          {
+            "station": "Sector-116, Noida - UPPCB",
+            "provider": "openaq",
+            "distance_km": 3.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 68.0,
+            "pm10": 86.0
+          },
+          {
+            "station": "Sector-39, Noida-UPPCB",
+            "provider": "cpcb",
+            "distance_km": 5.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 181,
+            "pm2_5": 84.4,
+            "pm10": 185.3
+          },
+          {
+            "station": "Knowledge Park - V, Greater Noida - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 6.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 133,
+            "pm2_5": null,
+            "pm10": 149.2
+          },
+          {
+            "station": "Knowledge Park - V, Greater Noida - UPPCB",
+            "provider": "openaq",
+            "distance_km": 6.6,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 106.0,
+            "pm10": 139.0
+          },
+          {
+            "station": "Sector-125, Noida - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 6.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 171,
+            "pm2_5": 81.5,
+            "pm10": 119.1
+          },
+          {
+            "station": "Sector - 125, Noida, UP - UPPCB",
+            "provider": "openaq",
+            "distance_km": 6.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 71.0,
+            "pm10": 107.0
+          },
+          {
+            "station": "Badarpur, Delhi-DPCC",
+            "provider": "cpcb",
+            "distance_km": 6.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 154,
+            "pm2_5": 76.5,
+            "pm10": 146.2
+          },
+          {
+            "station": "Prashant Garden, Khora - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 9.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 184,
+            "pm2_5": 85.3,
+            "pm10": 135.6
+          },
+          {
+            "station": "Sector-1, Noida - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 9.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 154,
+            "pm2_5": 67.2,
+            "pm10": 111.5
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Sector-110, Noida-UPPCB",
+        "distance_km": 1.4,
+        "india_aqi": 313,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm10": 223,
+          "sulphur_dioxide": 37,
+          "carbon_monoxide": 53,
+          "ozone": 28,
+          "pm2_5": 313,
+          "nitrogen_dioxide": 33
+        }
+      },
+      "waqi": {
+        "station": "Sector-116, Noida, India",
+        "distance_km": 3.8,
+        "us_aqi": 144,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 53.0,
+        "pm10": 65.1
+      }
+    },
+    {
+      "city": "Ghaziabad",
+      "latitude": 28.6692,
+      "longitude": 77.4538,
+      "site": {
+        "station": "Sanjay Nagar, Ghaziabad - UPPCB",
+        "provider": "cpcb",
+        "distance_km": 1.8,
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "india_aqi": 162,
+        "india_basis": "official CPCB index (24-hour average), 6 stations within 10 km",
+        "us_aqi": 137,
+        "pm2_5": 50.2,
+        "pm10": 172.9,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Sanjay Nagar, Ghaziabad - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 1.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 152,
+            "pm2_5": 75.9,
+            "pm10": null
+          },
+          {
+            "station": "Sanjay Nagar, Ghaziabad - UPPCB",
+            "provider": "openaq",
+            "distance_km": 1.8,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 50.0,
+            "pm10": 177.0
+          },
+          {
+            "station": "Wave City, Ghaziabad - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 4.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 206,
+            "pm2_5": 92.5,
+            "pm10": 179.3
+          },
+          {
+            "station": "Govindpuram, Ghaziabad - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 4.9,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 126,
+            "pm2_5": 17.4,
+            "pm10": 28.0
+          },
+          {
+            "station": "Dasna Dehat, Ghaziabad-UPPCB",
+            "provider": "cpcb",
+            "distance_km": 8.2,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 275,
+            "pm2_5": 112.7,
+            "pm10": 263.0
+          },
+          {
+            "station": "Vasundhara, Ghaziabad - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 9.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 202,
+            "pm2_5": 91.3,
+            "pm10": 146.2
+          },
+          {
+            "station": "Vasundhara, Ghaziabad - UPPCB",
+            "provider": "openaq",
+            "distance_km": 9.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 66.0,
+            "pm10": 116.0
+          },
+          {
+            "station": "Indirapuram, Ghaziabad - UPPCB",
+            "provider": "cpcb",
+            "distance_km": 9.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 170,
+            "pm2_5": 81.2,
+            "pm10": 191.3
+          },
+          {
+            "station": "Indirapuram, Ghaziabad - UPPCB",
+            "provider": "openaq",
+            "distance_km": 9.7,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 40.0,
+            "pm10": 112.0
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Sanjay Nagar, Ghaziabad - UPPCB",
+        "distance_km": 1.8,
+        "india_aqi": 152,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "nitrogen_dioxide": 31,
+          "ozone": 26,
+          "pm2_5": 152,
+          "sulphur_dioxide": 6,
+          "carbon_monoxide": 33
+        }
+      },
+      "waqi": {
+        "station": "Sanjay Nagar, Ghaziabad, India",
+        "distance_km": 1.8,
+        "us_aqi": 118,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 42.4,
+        "pm10": 79.2
+      }
+    },
+    {
+      "city": "Faridabad",
+      "latitude": 28.4089,
+      "longitude": 77.3178,
+      "site": {
+        "station": "New Industrial Town, Faridabad - HSPCB",
+        "provider": "cpcb",
+        "distance_km": 2.6,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 223,
+        "india_basis": "official CPCB index (24-hour average), 4 stations within 10 km",
+        "us_aqi": 240,
+        "pm2_5": 165.2,
+        "pm10": 290.3,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "New Industrial Town, Faridabad - HSPCB",
+            "provider": "cpcb",
+            "distance_km": 2.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 200,
+            "pm2_5": 90.0,
+            "pm10": 144.6
+          },
+          {
+            "station": "New Industrial Town, Faridabad - HSPCB",
+            "provider": "openaq",
+            "distance_km": 2.6,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 264.9,
+            "pm10": 427.2
+          },
+          {
+            "station": "Sector 30, Faridabad - HSPCB",
+            "provider": "cpcb",
+            "distance_km": 3.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 326,
+            "pm2_5": 153.6,
+            "pm10": 291.0
+          },
+          {
+            "station": "Sector 11, Faridabad - HSPCB",
+            "provider": "cpcb",
+            "distance_km": 3.7,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 145,
+            "pm2_5": 73.9,
+            "pm10": 155.2
+          },
+          {
+            "station": "Sector 11, Faridabad - HSPCB",
+            "provider": "openaq",
+            "distance_km": 3.7,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 95.2,
+            "pm10": 206.3
+          },
+          {
+            "station": "Sector 30, Faridabad - HSPCB",
+            "provider": "openaq",
+            "distance_km": 3.7,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 33.1,
+            "pm10": 97.0
+          },
+          {
+            "station": "Nathu Colony, Ballabgarh - HSPCB",
+            "provider": "cpcb",
+            "distance_km": 7.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 317,
+            "pm2_5": 141.8,
+            "pm10": 281.0
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "New Industrial Town, Faridabad - HSPCB",
+        "distance_km": 2.6,
+        "india_aqi": 200,
+        "dominant": "pm2_5",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "nitrogen_dioxide": 25,
+          "sulphur_dioxide": 5,
+          "pm2_5": 200,
+          "pm10": 130,
+          "ammonia": 11,
+          "ozone": 14,
+          "carbon_monoxide": 16
+        }
+      },
+      "waqi": {
+        "station": "New Industrial Town, Faridabad, India",
+        "distance_km": 2.6,
+        "us_aqi": 170,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 92.3,
+        "pm10": 147.9
+      }
+    },
+    {
+      "city": "Dehradun",
+      "latitude": 30.3165,
+      "longitude": 78.0322,
+      "site": {
+        "station": "Doon University, Dehradun - UKPCB",
+        "provider": "cpcb",
+        "distance_km": 5.4,
+        "observed_at": "2026-11-18T12:00:00+00:00",
+        "india_aqi": 65,
+        "india_basis": "official CPCB index (24-hour average), nearest station",
+        "us_aqi": 114,
+        "pm2_5": 40.9,
+        "pm10": 70.2,
+        "pm_basis": "measured, latest hour, 1 station",
+        "stations_used": [
+          {
+            "station": "Doon University, Dehradun - UKPCB",
+            "provider": "cpcb",
+            "distance_km": 5.4,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 65,
+            "pm2_5": 34.0,
+            "pm10": 65.0
+          },
+          {
+            "station": "Doon University, Dehradun - UKPCB",
+            "provider": "openaq",
+            "distance_km": 5.4,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 40.9,
+            "pm10": 70.2
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Doon University, Dehradun - UKPCB",
+        "distance_km": 5.4,
+        "india_aqi": 65,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm10": 65,
+          "sulphur_dioxide": 2,
+          "ozone": 40,
+          "pm2_5": 56,
+          "nitrogen_dioxide": 19,
+          "carbon_monoxide": 26
+        }
+      },
+      "waqi": {
+        "station": "Doon University, Dehradun, India",
+        "distance_km": 5.4,
+        "us_aqi": 73,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 22.6,
+        "pm10": 59.0
+      }
+    },
+    {
+      "city": "Raipur",
+      "latitude": 21.2514,
+      "longitude": 81.6296,
+      "site": {
+        "station": "Bhatagaon New ISBT, Raipur - CECB",
+        "provider": "cpcb",
+        "distance_km": 3.5,
+        "observed_at": "2026-11-18T12:00:00+00:00",
+        "india_aqi": 73,
+        "india_basis": "official CPCB index (24-hour average), 3 stations within 10 km",
+        "us_aqi": 89,
+        "pm2_5": 29.4,
+        "pm10": 56.2,
+        "pm_basis": "measured, latest hour, 2 stations",
+        "stations_used": [
+          {
+            "station": "Bhatagaon New ISBT, Raipur - CECB",
+            "provider": "cpcb",
+            "distance_km": 3.5,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 68,
+            "pm2_5": 17.4,
+            "pm10": 68.0
+          },
+          {
+            "station": "AIIMS, Raipur - CECB",
+            "provider": "cpcb",
+            "distance_km": 5.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 88,
+            "pm2_5": 46.4,
+            "pm10": 88.0
+          },
+          {
+            "station": "AIIMS, Raipur - CECB",
+            "provider": "openaq",
+            "distance_km": 5.3,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 29.5,
+            "pm10": 53.9
+          },
+          {
+            "station": "Krishak Nagar, Raipur - CECB",
+            "provider": "cpcb",
+            "distance_km": 8.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 69,
+            "pm2_5": 32.8,
+            "pm10": 69.0
+          },
+          {
+            "station": "Krishak Nagar, Raipur - CECB",
+            "provider": "openaq",
+            "distance_km": 8.0,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 29.1,
+            "pm10": 61.5
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Bhatagaon New ISBT, Raipur - CECB",
+        "distance_km": 3.5,
+        "india_aqi": 68,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "nitrogen_dioxide": 36,
+          "carbon_monoxide": 30,
+          "ozone": 3,
+          "pm10": 68,
+          "pm2_5": 29,
+          "sulphur_dioxide": 13,
+          "ammonia": 3
+        }
+      },
+      "waqi": {
+        "station": "Civic Center, Bhilai, India",
+        "distance_km": 30.6,
+        "us_aqi": 56,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 14.5,
+        "pm10": 45.4
+      }
+    },
+    {
+      "city": "Ranchi",
+      "latitude": 23.3441,
+      "longitude": 85.3096,
+      "site": {
+        "error": "No monitoring station with a fresh reading within 25 km.",
+        "checked": {
+          "cpcb": "no fresh station within 25 km",
+          "openaq": "no fresh station within 25 km",
+          "waqi": "no fresh station within 25 km"
+        }
+      },
+      "cpcb": {
+        "error": "no fresh CPCB station within 25 km"
+      },
+      "waqi": {
+        "station": "Tata Stadium, Jorapokhar, India",
+        "distance_km": 119.7,
+        "us_aqi": 104,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 36.7,
+        "pm10": 73.2
+      }
+    },
+    {
+      "city": "Jodhpur",
+      "latitude": 26.2389,
+      "longitude": 73.0243,
+      "site": {
+        "station": "Collectorate, Jodhpur - RSPCB",
+        "provider": "cpcb",
+        "distance_km": 3.3,
+        "observed_at": "2026-11-18T12:15:00+00:00",
+        "india_aqi": 121,
+        "india_basis": "official CPCB index (24-hour average), 4 stations within 10 km",
+        "us_aqi": 104,
+        "pm2_5": 36.7,
+        "pm10": 145.8,
+        "pm_basis": "measured, latest hour, 3 stations",
+        "stations_used": [
+          {
+            "station": "Collectorate, Jodhpur - RSPCB",
+            "provider": "cpcb",
+            "distance_km": 3.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 123,
+            "pm2_5": 51.7,
+            "pm10": 134.1
+          },
+          {
+            "station": "Collectorate, Jodhpur - RSPCB",
+            "provider": "openaq",
+            "distance_km": 3.3,
+            "observed_at": "2026-11-18T12:00:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 30.3,
+            "pm10": 110.4
+          },
+          {
+            "station": "Samrat Ashok Udhyan, Jodhpur - RSPCB",
+            "provider": "cpcb",
+            "distance_km": 5.0,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 109,
+            "pm2_5": 47.0,
+            "pm10": 113.0
+          },
+          {
+            "station": "Samrat Ashok Udhyan, Jodhpur - RSPCB",
+            "provider": "openaq",
+            "distance_km": 5.0,
+            "observed_at": "2026-11-18T12:15:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 60.0,
+            "pm10": 266.0
+          },
+          {
+            "station": "Jhalamand, Jodhpur - RSPCB",
+            "provider": "cpcb",
+            "distance_km": 5.3,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 133,
+            "pm2_5": 52.3,
+            "pm10": 149.2
+          },
+          {
+            "station": "Jhalamand, Jodhpur - RSPCB",
+            "provider": "openaq",
+            "distance_km": 5.3,
+            "observed_at": "2026-11-18T11:45:00+00:00",
+            "india_aqi": null,
+            "pm2_5": 27.0,
+            "pm10": 102.0
+          },
+          {
+            "station": "Digari Kalan, Jodhpur - RSPCB",
+            "provider": "cpcb",
+            "distance_km": 8.6,
+            "observed_at": "2026-11-18T12:30:00+00:00",
+            "india_aqi": 118,
+            "pm2_5": 52.9,
+            "pm10": 126.6
+          }
+        ]
+      },
+      "cpcb": {
+        "station": "Collectorate, Jodhpur - RSPCB",
+        "distance_km": 3.3,
+        "india_aqi": 123,
+        "dominant": "pm10",
+        "observed_at": "2026-11-18T12:30:00+00:00",
+        "subindex": {
+          "pm2_5": 86,
+          "pm10": 123,
+          "ammonia": 8,
+          "carbon_monoxide": 25,
+          "nitrogen_dioxide": 19,
+          "ozone": 84,
+          "sulphur_dioxide": 4
+        }
+      },
+      "waqi": {
+        "station": "Collectorate, Jodhpur, India",
+        "distance_km": 3.3,
+        "us_aqi": 123,
+        "observed_at": "2026-11-18T15:00:00+05:30",
+        "pm2_5": 44.4,
+        "pm10": 99.4
+      }
+    }
+  ]
+}

@@ -1,195 +1,245 @@
 """
-double_ml_engine.py
+double_ml_engine.py -- the one Double Machine Learning estimator used everywhere.
 
-Implements the Double Machine Learning (DML) engine for causal source apportionment.
-This engine is responsible for "residualizing" out the effects of weather (confounders)
-so we can isolate the true emissions impact of our proxy ratios (treatments) on PM2.5 (outcome).
+Partially linear model:  Y = sum_k beta_k T_k + g(W) + e,   T_k = m_k(W) + v_k
 
-Architecture:
-    - Stage 1: Cross-fitted residualization using LightGBM.
-        - Regress PM2.5 on weather (Y ~ W) to get Y_res.
-        - Regress each proxy on weather (T_k ~ W) to get T_res_k.
-    - Stage 2: Orthogonal Linear Regression.
-        - Regress Y_res on T_res (with an intercept) to obtain the unconfounded weights (beta_k).
+    Stage 1  Cross-fitted nuisance models (LightGBM) for E[Y|W] and each E[T_k|W].
+             Default cross-fitting is *blocked in time* (30-day blocks, 48 h embargo
+             around each test block) so serially correlated air-quality data cannot
+             leak from training into test folds.
+    Stage 2  Non-negative least squares of the residualised outcome on the
+             residualised treatments (beta_k >= 0: a source cannot remove PM2.5).
 
-The engine returns a BetaWeights object (from src.models.counterfactual) containing
-the fitted causal coefficients, which can then be fed into the PolicySimulator.
+Everything (folds, block length, embargo, nuisance hyperparameters, bootstrap)
+comes from config/caa.yaml, which also generates the paper's Appendix B.
 
-Usage
------
-    import pandas as pd
-    from src.models.double_ml_engine import CausalSourceApportionmentEngine
-
-    df = pd.read_csv("training_data.csv")
-    engine = CausalSourceApportionmentEngine()
-    weights = engine.fit(df)
-    
-    # weights is a BetaWeights object, pass to PolicySimulator...
+Also provided, for the validation and bootstrap code:
+    blocked_splits, random_kfold_splits (BASELINE ONLY), nnls_fit,
+    block_bootstrap_idx, nuisance_model, fit_dml (array API) and
+    CausalSourceApportionmentEngine (DataFrame API returning BetaWeights).
 """
+
+from __future__ import annotations
+
+import logging
+import math
+from dataclasses import dataclass, field
+from typing import Any, Iterator, Optional, Sequence
 
 import numpy as np
 import pandas as pd
-from lightgbm import LGBMRegressor
-from sklearn.linear_model import LinearRegression
-from sklearn.model_selection import KFold
-from typing import List, Optional
-import logging
+from scipy.optimize import nnls
 
+from src.models.config import load_config, treatment_names
 from src.models.counterfactual import BetaWeights
 
 logger = logging.getLogger(__name__)
 
-class CausalSourceApportionmentEngine:
-    """
-    Double ML Engine for estimating causal effects of chemical proxy ratios on PM2.5,
-    controlling for meteorological confounders.
-    """
-    def __init__(
-        self, 
-        n_splits: int = 5,
-        treatment_cols: Optional[List[str]] = None,
-        confounder_cols: Optional[List[str]] = None,
-        target_col: str = "PM2.5",
-        random_state: int = 42
-    ):
-        """
-        Initialize the Double ML Engine.
 
-        Args:
-            n_splits: Number of CV folds for cross-fitting.
-            treatment_cols: List of proxy feature columns (e.g., ['traffic_ratio', ...]).
-            confounder_cols: List of weather/confounder columns (e.g., ['temp', 'wind_u', ...]).
-            target_col: The outcome column (default PM2.5).
-            random_state: Random seed for reproducibility.
-        """
-        self.n_splits = n_splits
+# ---------------------------------------------------------------------------
+# Building blocks
+# ---------------------------------------------------------------------------
+def nuisance_model(cfg: Optional[dict[str, Any]] = None, n_jobs: int = 4):
+    """Stage-1 regressor, as specified in the config."""
+    import lightgbm as lgb
+
+    cfg = cfg or load_config()
+    p = cfg["nuisance"]
+    return lgb.LGBMRegressor(n_estimators=p["n_estimators"], max_depth=p["max_depth"], learning_rate=p["learning_rate"],
+                             verbose=-1, n_jobs=n_jobs, random_state=cfg["seed"])
+
+
+def blocked_splits(ts: pd.DatetimeIndex, k: int = 5, block_days: int = 30, embargo_h: int = 48,
+                   min_train: int = 50) -> Iterator[tuple[np.ndarray, np.ndarray]]:
+    """Blocked temporal K-fold with an embargo.
+
+    Time is cut into consecutive blocks of `block_days`; block b goes to fold b mod k.
+    Training rows within `embargo_h` hours of any test block are dropped.
+    """
+    ts = pd.DatetimeIndex(ts)
+    t0 = ts.min()
+    day = np.floor((ts - t0).total_seconds().values / 86400.0).astype(int)
+    blk = day // block_days
+    fold = blk % k
+    for f in range(k):
+        te = np.where(fold == f)[0]
+        if len(te) == 0:
+            continue
+        bad = np.zeros(len(ts), bool)
+        for b in np.unique(blk[fold == f]):
+            lo = t0 + pd.Timedelta(days=int(b) * block_days) - pd.Timedelta(hours=embargo_h)
+            hi = t0 + pd.Timedelta(days=int(b + 1) * block_days) + pd.Timedelta(hours=embargo_h)
+            bad |= np.asarray((ts >= lo) & (ts < hi))
+        tr = np.where(~bad)[0]
+        if len(tr) < min_train:
+            continue
+        yield tr, te
+
+
+def random_kfold_splits(n: int, k: int = 5, seed: int = 42) -> Iterator[tuple[np.ndarray, np.ndarray]]:
+    """BASELINE ONLY: shuffled K-fold, which ignores serial correlation and leaks across time."""
+    from sklearn.model_selection import KFold
+
+    yield from KFold(k, shuffle=True, random_state=seed).split(np.arange(n))
+
+
+def nnls_fit(X: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Non-negative least squares on centred data (centring absorbs the intercept)."""
+    b, _ = nnls(X - X.mean(0), y - y.mean())
+    return b
+
+
+def block_bootstrap_idx(rng: np.random.Generator, n: int, block_len: int) -> np.ndarray:
+    """Indices of one moving-block bootstrap draw (blocks of consecutive rows)."""
+    L = min(block_len, max(1, n // 2))
+    nb = int(math.ceil(n / L))
+    starts = rng.integers(0, n - L + 1, nb)
+    return np.concatenate([np.arange(s, s + L) for s in starts])[:n]
+
+
+def eiv_fit(T_res: np.ndarray, Y_res: np.ndarray, noise_var: np.ndarray) -> np.ndarray:
+    """Errors-in-variables second stage: non-negative beta from the noise-corrected moments.
+
+    Classical noise of variance noise_var_k in tracer k survives residualisation unchanged, so the
+    residual second-moment matrix S = T'T/n overstates the signal by diag(noise_var). Solving
+    (S - diag(noise_var)) beta = T'Y/n removes the attenuation (equation 3 in the paper) for every
+    tracer at once. Non-negativity is kept by an NNLS on the Cholesky factor of the corrected matrix.
+    """
+    T = T_res - T_res.mean(0)
+    y = Y_res - Y_res.mean()
+    n = len(y)
+    M = T.T @ T / n - np.diag(noise_var)
+    c = T.T @ y / n
+    w, V = np.linalg.eigh(M)
+    if w.min() <= 1e-9 * max(1.0, w.max()):          # correction larger than the signal: not identified
+        M = V @ np.diag(np.maximum(w, 1e-9 * max(1.0, w.max()))) @ V.T
+    L = np.linalg.cholesky(M)
+    b, _ = nnls(L.T, np.linalg.solve(L, c))
+    return b
+
+
+def splits_for(cv: str, ts: Optional[pd.DatetimeIndex], n: int, cfg: dict[str, Any]):
+    cf = cfg["cross_fitting"]
+    if cv == "blocked":
+        if ts is None:
+            raise ValueError("blocked cross-fitting needs timestamps")
+        return blocked_splits(ts, cf["n_folds"], cf["block_days"], cf["embargo_hours"], cf["min_train_rows"])
+    if cv == "random_kfold":
+        return random_kfold_splits(n, cf["n_folds"], cfg["seed"])
+    raise ValueError(f"unknown cross-fitting scheme {cv!r}")
+
+
+# ---------------------------------------------------------------------------
+# Estimator
+# ---------------------------------------------------------------------------
+@dataclass
+class DMLResult:
+    beta: np.ndarray
+    treatment_names: list[str]
+    Y_res: np.ndarray
+    T_res: np.ndarray
+    T: np.ndarray
+    cv: str
+    diagnostics: dict[str, Any] = field(default_factory=dict)
+    nuisance_T: list[Any] = field(default_factory=list)  # full-sample E[T_k|W] models, for applying to new data
+
+    def effects(self) -> np.ndarray:
+        """Per-row partial effects beta_k * residualised T_k (deviation from the weather-expected level)."""
+        return self.T_res * self.beta
+
+    def apply(self, T_new: np.ndarray, W_new: np.ndarray) -> np.ndarray:
+        """Partial effects on new data, using the full-sample treatment nuisance models."""
+        expected = np.column_stack([m.predict(W_new) for m in self.nuisance_T])
+        return self.beta * (T_new - expected)
+
+    def coefficients(self) -> dict[str, float]:
+        return {n: float(b) for n, b in zip(self.treatment_names, self.beta)}
+
+
+def _r2(y: np.ndarray, resid: np.ndarray) -> float:
+    var = float(np.var(y))
+    return float("nan") if var <= 0 else 1.0 - float(np.var(resid)) / var
+
+
+def fit_dml(T: np.ndarray, W: np.ndarray, y: np.ndarray, ts: Optional[Sequence] = None, cv: Optional[str] = None,
+            names: Optional[list[str]] = None, cfg: Optional[dict[str, Any]] = None, n_jobs: int = 4,
+            keep_models: bool = True) -> DMLResult:
+    """Cross-fitted DML with an NNLS second stage. Returns coefficients, residuals and diagnostics."""
+    cfg = cfg or load_config()
+    cv = cv or cfg["cross_fitting"]["scheme"]
+    T = np.asarray(T, float)
+    W = np.asarray(W, float)
+    y = np.asarray(y, float)
+    if T.ndim == 1:
+        T = T[:, None]
+    names = names or [f"T{k}" for k in range(T.shape[1])]
+    ts_idx = pd.DatetimeIndex(ts) if ts is not None else None
+
+    Y_res = np.full(len(y), np.nan)
+    T_res = np.full(T.shape, np.nan)
+    for tr, te in splits_for(cv, ts_idx, len(y), cfg):
+        Y_res[te] = y[te] - nuisance_model(cfg, n_jobs).fit(W[tr], y[tr]).predict(W[te])
+        for k in range(T.shape[1]):
+            T_res[te, k] = T[te, k] - nuisance_model(cfg, n_jobs).fit(W[tr], T[tr, k]).predict(W[te])
+    ok = np.isfinite(Y_res) & np.isfinite(T_res).all(axis=1)
+    if ok.sum() < 10:
+        raise ValueError("too few rows received out-of-fold predictions; check timestamps and fold settings")
+    if not ok.all():
+        logger.warning("%d rows had no out-of-fold prediction and were left out", int((~ok).sum()))
+
+    beta = nnls_fit(T_res[ok], Y_res[ok])
+    resid_corr = np.corrcoef(T_res[ok].T) if T.shape[1] > 1 else np.ones((1, 1))
+    diagnostics = {
+        "cv": cv,
+        "n_rows": int(ok.sum()),
+        "nuisance_r2_y": _r2(y[ok], Y_res[ok]),
+        "nuisance_r2_t": {n: _r2(T[ok, k], T_res[ok, k]) for k, n in enumerate(names)},
+        # Overlap: share of each treatment's variance left after removing what weather explains.
+        "residual_treatment_variance_share": {
+            n: float(np.var(T_res[ok, k]) / np.var(T[ok, k])) if np.var(T[ok, k]) > 0 else float("nan")
+            for k, n in enumerate(names)
+        },
+        "residual_treatment_corr": {
+            f"{names[i]}~{names[j]}": float(resid_corr[i, j])
+            for i in range(len(names)) for j in range(i + 1, len(names))
+        },
+    }
+    models = [nuisance_model(cfg, n_jobs).fit(W, T[:, k]) for k in range(T.shape[1])] if keep_models else []
+    return DMLResult(beta=beta, treatment_names=names, Y_res=np.where(ok, Y_res, np.nan), T_res=T_res, T=T, cv=cv,
+                     diagnostics=diagnostics, nuisance_T=models)
+
+
+# ---------------------------------------------------------------------------
+# DataFrame API
+# ---------------------------------------------------------------------------
+class CausalSourceApportionmentEngine:
+    """DML on a DataFrame with proxy-v2 tracer columns, confounder columns and a time index.
+
+    Example
+    -------
+        from src.features.tracers import build_design
+        design = build_design(hourly_df)            # adds tracer + confounder columns
+        weights = CausalSourceApportionmentEngine().fit(design)
+    """
+
+    def __init__(self, treatment_cols: Optional[list[str]] = None, confounder_cols: Optional[list[str]] = None,
+                 target_col: str = "pm25", cv: Optional[str] = None, config: Optional[dict[str, Any]] = None):
+        self.cfg = config or load_config()
+        self.treatment_cols = treatment_cols or treatment_names(self.cfg)
+        self.confounder_cols = confounder_cols or list(self.cfg["confounders"])
         self.target_col = target_col
-        self.random_state = random_state
-        
-        # Defaults based on our pipeline so far
-        self.treatment_cols = treatment_cols or [
-            'traffic_ratio', 'industry_ratio', 'dust_ratio', 'biomass_ratio'
-        ]
-        self.confounder_cols = confounder_cols or [
-            'temp', 'humidity', 'wind_u', 'wind_v', 'pblh'
-        ]
+        self.cv = cv or self.cfg["cross_fitting"]["scheme"]
+        self.result: Optional[DMLResult] = None
 
     def fit(self, df: pd.DataFrame) -> BetaWeights:
-        """
-        Run the Double ML estimation pipeline.
-
-        Args:
-            df: DataFrame containing treatments, confounders, and the target.
-
-        Returns:
-            BetaWeights: An object containing the fitted causal coefficients.
-        """
-        # Ensure all columns exist, drop NaNs (DML needs clean numeric inputs)
-        required_cols = self.treatment_cols + self.confounder_cols + [self.target_col]
-        missing = [c for c in required_cols if c not in df.columns]
+        confounders = [c for c in self.confounder_cols if c in df.columns]
+        missing = [c for c in self.treatment_cols + [self.target_col] if c not in df.columns]
         if missing:
             raise ValueError(f"Missing required columns for DML: {missing}")
-            
-        clean_df = df[required_cols].dropna()
-        if len(clean_df) < len(df):
-            logger.warning(f"Dropped {len(df) - len(clean_df)} rows containing NaNs before DML fit.")
-
-        W = clean_df[self.confounder_cols].values
-        Y = clean_df[self.target_col].values
-        T = clean_df[self.treatment_cols].values
-
-        logger.info(f"Starting Stage 1: Cross-fitted residualization ({self.n_splits}-fold CV)")
-        
-        # Arrays to hold the out-of-fold residuals
-        Y_res = np.zeros(len(Y))
-        T_res = np.zeros_like(T)
-
-        kf = KFold(n_splits=self.n_splits, shuffle=True, random_state=self.random_state)
-
-        # Stage 1: Nuisance Models (Regress out weather W)
-        for fold, (train_idx, test_idx) in enumerate(kf.split(clean_df), 1):
-            # Residualize Outcome Y
-            model_y = LGBMRegressor(
-                n_estimators=100, 
-                max_depth=5, 
-                random_state=self.random_state,
-                verbose=-1
-            )
-            model_y.fit(W[train_idx], Y[train_idx])
-            Y_res[test_idx] = Y[test_idx] - model_y.predict(W[test_idx])
-
-            # Residualize Treatments T
-            for k in range(T.shape[1]):
-                model_t = LGBMRegressor(
-                    n_estimators=100, 
-                    max_depth=5, 
-                    random_state=self.random_state,
-                    verbose=-1
-                )
-                model_t.fit(W[train_idx], T[train_idx, k])
-                T_res[test_idx, k] = T[test_idx, k] - model_t.predict(W[test_idx])
-
-        logger.info("Starting Stage 2: Orthogonal Estimation")
-        
-        # Stage 2: Orthogonal Linear Regression (Y_res ~ T_res)
-        # We use fit_intercept=True because the theoretical DML allows an intercept 
-        # to absorb global mean shifts, although theoretically it should be near 0.
-        # We use positive=True to constrain causal effects to be physically non-negative.
-        second_stage = LinearRegression(fit_intercept=True, positive=True)
-        second_stage.fit(T_res, Y_res)
-
-        # Build coefficients dictionary
-        coefs = {col: coef for col, coef in zip(self.treatment_cols, second_stage.coef_)}
-        intercept = float(second_stage.intercept_)
-
-        logger.info(f"DML Fit Complete. Intercept: {intercept:.2f}")
-        for k, v in coefs.items():
-            logger.info(f"  {k}: {v:.4f}")
-
-        # Return the BetaWeights container designed by the simulator module
-        return BetaWeights(
-            intercept=intercept,
-            coefficients=coefs,
-            target=self.target_col
-        )
-
-# ---------------------------------------------------------------------------
-# Demo / smoke test
-# ---------------------------------------------------------------------------
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
-    rng = np.random.default_rng(42)
-    n = 1000
-    
-    # Synthetic Data
-    df = pd.DataFrame({
-        'temp': rng.uniform(10, 35, n),
-        'humidity': rng.uniform(30, 90, n),
-        'wind_u': rng.normal(0, 5, n),
-        'wind_v': rng.normal(0, 5, n),
-        'pblh': rng.uniform(500, 2000, n),
-        
-        'traffic_ratio': rng.uniform(0.1, 2.0, n),
-        'industry_ratio': rng.uniform(0.01, 0.5, n),
-        'dust_ratio': rng.uniform(0.1, 0.8, n),
-        'biomass_ratio': rng.uniform(0.05, 0.3, n),
-    })
-    
-    # Generate PM2.5 with known causal effects plus some weather confounding
-    df['PM2.5'] = (
-        10.0 + # intercept
-        50.0 * df['traffic_ratio'] + 
-        30.0 * df['industry_ratio'] + 
-        20.0 * df['dust_ratio'] + 
-        15.0 * df['biomass_ratio'] + 
-        2.0 * df['temp'] - 1.5 * df['wind_u'] # confounding
-        + rng.normal(0, 2, n) # noise
-    )
-
-    engine = CausalSourceApportionmentEngine()
-    weights = engine.fit(df)
-    
-    print("\nRecovered Weights:")
-    print(f"Intercept: {weights.intercept:.2f}")
-    for k, v in weights.coefficients.items():
-        print(f"{k}: {v:.2f}")
+        if len(confounders) < len(self.confounder_cols):
+            logger.info("confounders not present (skipped): %s", sorted(set(self.confounder_cols) - set(confounders)))
+        clean = df[self.treatment_cols + confounders + [self.target_col]].dropna()
+        ts = clean.index if isinstance(clean.index, pd.DatetimeIndex) else None
+        self.result = fit_dml(clean[self.treatment_cols].values, clean[confounders].values, clean[self.target_col].values,
+                              ts=ts, cv=self.cv, names=self.treatment_cols, cfg=self.cfg)
+        return BetaWeights(intercept=0.0, coefficients=self.result.coefficients(), target=self.target_col)

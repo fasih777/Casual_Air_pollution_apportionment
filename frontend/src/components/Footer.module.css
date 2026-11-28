@@ -1,0 +1,15 @@
+.footer {
+  margin-top: 64px;
+  border-top: 1px solid var(--line);
+  padding: 28px 0 40px;
+  color: var(--ink-2);
+  font-size: var(--fs-s);
+}
+.inner {
+  display: grid;
+  gap: 6px;
+}
+.small {
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+}

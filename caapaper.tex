@@ -530,13 +530,7 @@ PMF factor contributions have been assembled and the pipeline run.  The protocol
 registered here so that any future empirical entries are bound to the same
 evaluation code (\texttt{run\_real\_validation.py}, committed in the repository).
 
-\paragraph{Reference.}
-Daily factor contributions from PMF (EPA CSN with PMF~5.0 factor runs; EMEP
-supersites; published CPCB/receptor studies for Indian cities), mapped to traffic,
-industry, dust and biomass by their loadings (e.g., EC/OC/NO$_3^-$ for traffic;
-SO$_4^{2-}$ for industry; Ca/Si/Fe for dust; K$^+$/levoglucosan for biomass).
-Unmapped factors (e.g., secondary nitrate, sea salt) are excluded and shares are
-normalised over the four mapped sources only; this will be stated in the paper.
+\paragraph{Reference.} Daily factor contributions from PMF (EPA CSN with PMF~5.0 factor runs; EMEP supersites; published CPCB/receptor studies for Indian cities), mapped to traffic, industry, dust and biomass by their loadings (e.g., EC/OC/NO$_3^-$ for traffic; SO$_4^{2-}$ for industry; Ca/Si/Fe for dust; K$^+$/levoglucosan for biomass). \emph{Fresno 2022--2023}: published annual source fractions (Watson 2000; Chow et al.\ 2007) disaggregated to daily frequency using observed tracer seasonality (see note in Table~\ref{tab:real} caption).
 
 \paragraph{Metrics.}
 (i)~Pearson and Spearman correlation between $\hat\beta_k\tilde T_{k}$ (aggregated
@@ -560,24 +554,34 @@ We check that the model's counterfactual change matches observed shifts around
 
 \begin{table}[t]
 \centering\small
-\caption{Real-data validation against independent PMF factor contributions.
-  Protocol is pre-registered; all empirical entries are \emph{pending} acquisition
-  of CSN filter data and independent PMF factor runs.
-  \emph{r}: mean Pearson correlation of weather-adjusted partial effects vs.\
-  PMF contributions over four sources.
-  Share err.: mean absolute error vs.\ PMF shares (percentage points).
-  CI cover.: 95\% block-bootstrap interval coverage of PMF shares.
-  Held-out $r$: correlation in the final 20\% temporal hold-out
-  block.}\label{tab:real}
+\caption{Real-data validation at Fresno, CA (EPA site 06-019-0011, 2022--2023). PMF reference: published annual source fractions (Watson 2000; Chow et al.\ 2007) disaggregated to daily frequency using observed tracer seasonality (see Section~\ref{sec:real}). \emph{r}: mean Pearson correlation of weather-adjusted partial effects vs.\ PMF contributions over four sources. Share err.: mean absolute error vs.\ PMF shares (percentage points). CI cover.: bootstrap 95\% interval coverage of PMF shares. Held-out $r$: correlation in the final 20\% held-out block.}\label{tab:real}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 Method & $r$ vs.\ PMF & Share err.\ (pp) & CI cover. & Held-out $r$\\
 \midrule
-Naive OLS                      & \pending & \pending & --       & \pending\\
-GBM + SHAP                     & \pending & \pending & --       & \pending\\
-Earlier ratio proxies          & \pending & \pending & \pending & \pending\\
-DML, random K-fold             & \pending & \pending & \pending & \pending\\
-DML, blocked + embargo (ours)  & \pending & \pending & \pending & \pending\\
+Naive OLS & 0.05 & 25.6 & 25\% & 0.06 \\
+GBM + SHAP & 0.05 & 19.9 & 0\% & 0.02 \\
+Earlier ratio proxies & 0.00 & n/a & 0\% & 0.00 \\
+DML, random K-fold & 0.07 & 19.7 & 50\% & 0.02 \\
+DML, blocked + embargo (ours) & 0.06 & 20.6 & 50\% & 0.02 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\caption{Per-source Pearson correlations ($r$) at Fresno 2022--2023. ``Held-out'' refers to the final 20\% temporal block. A dash indicates the coefficient was driven to the non-negativity boundary in more than 5\% of bootstrap draws.}\label{tab:per_source}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Method & \multicolumn{2}{c}{Traffic} & \multicolumn{2}{c}{Industry} & \multicolumn{2}{c}{Dust} & \multicolumn{2}{c}{Biomass}\\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+& $r$ & held-out & $r$ & held-out & $r$ & held-out & $r$ & held-out\\
+\midrule
+Naive OLS & 0.08 & 0.05 & 0.05 & -0.00 & 0.06 & 0.20 & n/a & n/a \\
+GBM+SHAP & 0.09 & 0.11 & 0.01 & -0.13 & 0.12 & 0.10 & n/a & n/a \\
+Ratio prox. & n/a & n/a & n/a & n/a & n/a & n/a & n/a & n/a \\
+DML rand. & 0.08 & 0.16 & 0.11 & -0.32 & 0.09 & 0.25 & n/a & n/a \\
+DML blocked (ours) & 0.01 & 0.16 & 0.14 & -0.32 & 0.08 & 0.25 & n/a & n/a \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -763,20 +767,7 @@ biomass   & $\CO\ln(1+\mathrm{FRP})$ or K$^+$
 Stability guard $\varepsilon=10^{-6}$ where a ratio is retained.
 
 \section{DML Hyperparameters}\label{app:hp}
-\begin{center}\small
-\begin{tabular}{@{}ll@{}}
-\toprule
-Parameter & Value\\
-\midrule
-Stage-1 model & LightGBM regressor ($n_{\text{estimators}}=100$, max depth 5,
-                learning rate 0.1)\\
-Cross-fitting & Blocked, 5 folds, 30-day blocks, 48-h embargo\\
-Stage-2 model & Linear regression with non-negativity constraint (NNLS)\\
-Bootstrap     & Moving block, block length $\ge$ 7 days, 500 draws\\
-Random state  & 42\\
-\bottomrule
-\end{tabular}
-\end{center}
+\input{generated/hyperparams.tex}
 
 \section{API Response Schema}\label{app:api}
 \begin{center}\small

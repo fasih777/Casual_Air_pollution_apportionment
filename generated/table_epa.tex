@@ -1,0 +1,30 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Site & Source & Naive OLS & GBM+SHAP & DML, shuffled & DML, blocked & held-out \\
+\midrule
+Sioux Falls, SD & traffic & 0.24 & 0.18 & \textbf{0.24} & 0.24 & 0.40 \\
+ & industry & 0.04 & \textbf{0.09} & 0.04 & 0.04 & 0.19 \\
+ & dust & 0.43 & 0.00 & \textbf{0.50} & 0.49 & 0.22 \\
+ & biomass & 0.08 & \textbf{0.13} & 0.06 & 0.08 & 0.06 \\
+\midrule
+Reno, NV & traffic & 0.22 & 0.22 & \textbf{0.36} & 0.34 & 0.31 \\
+ & industry & 0.03 & \textbf{0.13} & 0.06 & 0.04 & 0.00 \\
+ & dust & \textbf{0.41} & $-$0.07 & n/a & n/a & n/a \\
+ & biomass & 0.23 & \textbf{0.33} & 0.23 & 0.23 & 0.12 \\
+\midrule
+Baton Rouge, LA & traffic & 0.32 & 0.28 & 0.34 & \textbf{0.35} & 0.40 \\
+ & industry & 0.13 & 0.12 & 0.16 & \textbf{0.16} & $-$0.10 \\
+ & dust & 0.41 & \textbf{0.63} & 0.48 & 0.46 & 0.52 \\
+ & biomass & 0.31 & \textbf{0.34} & 0.30 & 0.31 & 0.50 \\
+\midrule
+Albuquerque, NM & traffic & 0.30 & 0.28 & 0.40 & \textbf{0.41} & 0.37 \\
+ & industry & $-$0.04 & \textbf{$-$0.00} & $-$0.03 & $-$0.03 & $-$0.31 \\
+ & dust & 0.52 & 0.47 & 0.54 & \textbf{0.56} & 0.51 \\
+ & biomass & $-$0.05 & \textbf{0.01} & $-$0.05 & $-$0.05 & $-$0.04 \\
+\midrule
+Mean & traffic & 0.27 & 0.24 & 0.34 & 0.34 & 0.37 \\
+ & industry & 0.04 & 0.08 & 0.06 & 0.05 & $-$0.06 \\
+ & dust & 0.44 & 0.26 & 0.51 & 0.50 & 0.42 \\
+ & biomass & 0.14 & 0.20 & 0.14 & 0.14 & 0.16 \\
+\bottomrule
+\end{tabular}
